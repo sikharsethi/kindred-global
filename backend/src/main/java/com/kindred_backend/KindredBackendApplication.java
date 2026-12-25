@@ -2,12 +2,13 @@ package com.kindred_backend;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import java.util.TimeZone;
 
 @SpringBootApplication
 public class KindredBackendApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(KindredBackendApplication.class, args);
-	}
-
+    public static void main(String[] args) {
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"));
+        SpringApplication.run(KindredBackendApplication.class, args);
+    }
 }
