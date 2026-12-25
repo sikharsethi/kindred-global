@@ -11,6 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- STOMP WebSocket Client for Spring Boot -->
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
@@ -754,6 +758,160 @@
         const peerChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("kindred_global_live_mesh") : null;
 
         let livePeerProfiles = new Map(); // tabId -> profile object from other open tabs
+        // --- 1. Spring Boot Backend API & WebSocket Bridge ---
+const API_BASE = "http://localhost:8080/api";
+const WS_URL = "ws://localhost:8080/ws";
+let currentBackendUserId = 1; // Default to User 1 (Shekhar) in PostgreSQL
+let stompClient = null;
+let backendConnected = false;
+
+const REGION_MAP_COORDS = {
+    "Europe": { x: 422, y: 118 },
+    "Asia": { x: 565, y: 215 },
+    "Americas": { x: 225, y: 155 },
+    "Africa": { x: 454, y: 262 },
+    "Oceania": { x: 685, y: 368 }
+};
+
+function mapBackendUserToProfile(u) {
+    const initials = (u.name || "U").split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+    const region = u.region || "Europe";
+    return {
+        id: String(u.id),
+        backendId: u.id,
+        isBackendUser: true,
+        name: u.name,
+        age: u.age || 22,
+        city: u.city || "Unknown",
+        country: u.country || "Global",
+        region,
+        timezone: u.timezone || "UTC",
+        mapCoords: REGION_MAP_COORDS[region] || { x: 400, y: 180 },
+        distanceKm: 6400,
+        goal: u.connectionGoal || "Cultural Exchange",
+        speaks: u.nativeLanguage ? [u.nativeLanguage] : ["English"],
+        learning: u.learningLanguage ? [u.learningLanguage] : ["English"],
+        voicePitch: [270, 320, 300, 350, 310, 280],
+        voiceDuration: "0:08",
+        goldenHour: `Live Synced · ${u.timezone || "UTC"}`,
+        interests: Array.isArray(u.interests) ? u.interests : [],
+        gradient: "from-terracotta-500 via-amber-500 to-rose-500",
+        initials,
+        avatarSvg: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" fill="#DC5F3E"/><circle cx="60" cy="50" r="22" fill="#FDE68A"/></svg>`,
+        bio: u.bio || "Connected via Kindred Global Spring Boot API.",
+        promptQ: "Connected via PostgreSQL",
+        promptA: `Live profile synced from ${u.city || "Earth"}!`,
+        likesBack: true,
+        compatibility: u.compatibilityScore || 85,
+        nativeGreeting: {
+            original: `Hi! I'm ${u.name} from ${u.city || "across the globe"}. Ready to chat live!`,
+            translation: null
+        },
+        twoTruths: {
+            statements: [
+                `I'm joining live from ${u.city || "my city"}.`,
+                "My profile is stored in PostgreSQL.",
+                "I'm an offline mock card."
+            ],
+            lieIndex: 2,
+            revealNote: "100% live from your Spring Boot backend!"
+        },
+        replies: []
+    };
+}
+
+async function syncFromSpringBoot() {
+    try {
+        // 1. Load live matches for Shekhar (User 1)
+        const matchesRes = await fetch(`${API_BASE}/matches/${currentBackendUserId}`);
+        if (matchesRes.ok) {
+            const backendMatches = await matchesRes.json();
+            backendConnected = true;
+
+            for (const bm of backendMatches) {
+                const profile = mapBackendUserToProfile(bm.partner);
+                // Fetch real message history from PostgreSQL
+                const histRes = await fetch(`${API_BASE}/messages/${bm.matchId}`);
+                const history = histRes.ok ? await histRes.json() : [];
+
+                const formattedMessages = history.map(m => ({
+                    id: "db-" + m.id,
+                    sender: m.senderId === currentBackendUserId ? "me" : "them",
+                    type: "text",
+                    text: m.content,
+                    translation: null,
+                    time: new Date(m.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                }));
+
+                const existing = state.matches.find(m => m.backendMatchId === bm.matchId);
+                if (existing) {
+                    existing.messages = formattedMessages;
+                } else {
+                    state.matches.unshift({
+                        backendMatchId: bm.matchId,
+                        profile,
+                        compatibility: bm.compatibilityScore || profile.compatibility,
+                        isSuper: false,
+                        matchedAt: new Date(bm.matchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        replyIndex: 0,
+                        unread: 0,
+                        gamePlayed: false,
+                        messages: formattedMessages
+                    });
+                }
+            }
+            updateMatchBadge();
+            renderMatchesList();
+            connectLiveWebSocket();
+            showToast("Connected to Spring Boot API + PostgreSQL!", "emerald");
+        }
+    } catch (err) {
+        console.warn("Spring Boot backend not reachable, using local mode:", err);
+    }
+}
+
+function connectLiveWebSocket() {
+    if (stompClient && stompClient.active) return;
+    if (typeof StompJs === "undefined") return;
+
+    stompClient = new StompJs.Client({
+        brokerURL: WS_URL,
+        reconnectDelay: 5000,
+        onConnect: () => {
+            console.log("STOMP WebSocket connected!");
+            state.matches.forEach(m => {
+                if (!m.backendMatchId) return;
+                stompClient.subscribe(`/topic/matches/${m.backendMatchId}`, (frame) => {
+                    const msg = JSON.parse(frame.body);
+                    const match = state.matches.find(item => item.backendMatchId === msg.matchId);
+                    if (!match) return;
+
+                    // Prevent duplicate display of our own sent message
+                    const dbId = "db-" + msg.id;
+                    if (match.messages.some(x => x.id === dbId)) return;
+
+                    match.messages.push({
+                        id: dbId,
+                        sender: msg.senderId === currentBackendUserId ? "me" : "them",
+                        type: "text",
+                        text: msg.content,
+                        translation: null,
+                        time: new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    });
+
+                    if (state.activeChatId === match.profile.id) {
+                        renderChatMessages(match);
+                    } else {
+                        match.unread += 1;
+                        updateMatchBadge();
+                    }
+                    renderMatchesList();
+                });
+            });
+        }
+    });
+    stompClient.activate();
+}
 
         let state = {
             onboarded: false,
@@ -1043,6 +1201,7 @@
                 broadcastPeerPresence();
                 showToast(`Welcome back, ${state.user.name}! Passport & matches restored.`, "emerald");
             }
+            syncFromSpringBoot();
             lucide.createIcons();
         });
 
@@ -2622,22 +2781,35 @@
             const match = state.matches.find(m => m.profile.id === state.activeChatId);
             if (!match) return;
 
+            // For real Spring Boot / PostgreSQL matches, send directly to the backend.
+            // The STOMP WebSocket broadcast will display it once it is saved.
+            if (match.backendMatchId) {
+                const payload = {
+                    matchId: match.backendMatchId,
+                    senderId: currentBackendUserId,
+                    content: text
+                };
+                if (stompClient && stompClient.connected) {
+                    stompClient.publish({
+                        destination: "/app/chat.send",
+                        body: JSON.stringify(payload)
+                    });
+                } else {
+                    fetch(`${API_BASE}/messages`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                }
+                return;
+            }
+
+            // Local/mock fallback (for non-backend profiles)
             const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             match.messages.push({ id: "m-" + Date.now(), sender: "me", type: "text", text, time: now });
             saveStateToStorage();
             renderChatMessages(match);
             renderMatchesList();
-
-            // If connected to a live peer in another browser tab, send via BroadcastChannel
-            if (match.profile.isLivePeer && peerChannel) {
-                peerChannel.postMessage({
-                    type: "PEER_CHAT",
-                    senderTabId: TAB_SESSION_ID,
-                    targetTabId: match.profile.peerTabId,
-                    text
-                });
-                return;
-            }
 
             // Otherwise trigger realistic simulated global reply
             const typingEl = document.getElementById("typing-indicator");
