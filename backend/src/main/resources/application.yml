@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: kindred-backend
+  datasource:
+    url: jdbc:postgresql://localhost:5432/kindred_db
+    username: kindred_user
+    password: kindred_password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update

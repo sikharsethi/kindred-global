@@ -1,0 +1,11 @@
+# Build & IDE
+target/
+.idea/
+*.iml
+.vscode/
+
+# Env & OS
+.env
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,2744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kindred Global — Connect Across Horizons</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Instrument Serif for warm editorial aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Instrument Serif"', 'serif'],
+                    },
+                    colors: {
+                        sand: {
+                            50: '#FDFBF7',
+                            100: '#F7F3EB',
+                            200: '#EFE7D8',
+                            300: '#E2D4BC',
+                            800: '#3D352E',
+                            900: '#241F1B',
+                        },
+                        terracotta: {
+                            400: '#E87A5D',
+                            500: '#DC5F3E',
+                            600: '#C24829',
+                        },
+                        sage: {
+                            500: '#4E7A65',
+                            600: '#3B614F',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'orbit': 'spin 28s linear infinite',
+                        'orbit-reverse': 'spin 36s linear infinite reverse',
+                        'pop-in': 'popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'float': 'float 5s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.9) translateY(12px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #241F1B;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+        }
+        .glass-dark {
+            background: rgba(36, 31, 27, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(61, 53, 46, 0.18);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(61, 53, 46, 0.32);
+        }
+        /* Card drag mechanics */
+        .swipe-card {
+            touch-action: pan-y;
+            user-select: none;
+            will-change: transform, opacity;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Animated Voice Waveform Bars */
+        @keyframes waveBounce {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1); }
+        }
+        .wave-bar {
+            transform-origin: center;
+            transition: transform 0.15s ease;
+        }
+        .wave-playing .wave-bar {
+            animation: waveBounce 0.55s ease-in-out infinite;
+        }
+        /* Map Pin Pulse */
+        @keyframes pinRing {
+            0% { transform: scale(0.8); opacity: 0.9; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+        .map-pin-ring {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pinRing 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta-400 selection:text-white">
+
+    <!-- Ambient Warm Gradient Orbs -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-32 -left-24 w-96 h-96 bg-amber-200/40 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div class="absolute top-1/3 -right-32 w-[30rem] h-[30rem] bg-orange-200/35 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-32 left-1/4 w-[28rem] h-[28rem] bg-emerald-100/45 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Custom Toast / Notification Pill -->
+    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 1: ONBOARDING & PASSPORT PROFILE SETUP                           -->
+    <!-- ===================================================================== -->
+    <section id="onboarding-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+        <div class="glass-panel w-full max-w-2xl rounded-3xl shadow-2xl shadow-stone-900/5 p-6 sm:p-10 animate-pop-in">
+            <!-- Brand Header -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-terracotta-500 to-amber-500 flex items-center justify-center text-white shadow-md shadow-terracotta-500/20">
+                        <i data-lucide="globe" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-serif text-2xl tracking-tight text-sand-900">Kindred Global</span>
+                        <p class="text-xs text-stone-500 -mt-1">Borderless human connection</p>
+                    </div>
+                </div>
+                <span class="text-xs font-medium px-3 py-1 rounded-full bg-sand-200/80 text-sand-800">Passport Setup</span>
+            </div>
+
+            <div class="mb-6">
+                <h1 class="font-serif text-3xl sm:text-4xl text-sand-900 leading-tight">Craft your global passport.</h1>
+                <p class="text-sm sm:text-base text-stone-600 mt-1">Tell the world who you are so we can calculate meaningful matches across continents.</p>
+            </div>
+
+            <form id="onboarding-form" class="space-y-5">
+                <!-- Name, Age, Location Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <div class="sm:col-span-5">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Display Name</label>
+                        <input type="text" id="user-name" required maxlength="24" placeholder="e.g., Maya Lin" value="Alex Rivera"
+                            class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-stone-200/90 focus:border-terracotta-500 focus:ring-2 focus:ring-terracotta-500/20 outline-none text-sm font-medium transition">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Age</label>
+                        <input type="number" id="user-age" required min="18" max="99" value="27"
+                            class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-stone-200/90 focus:border-terracotta-500 focus:ring-2 focus:ring-terracotta-500/20 outline-none text-sm font-medium transition">
+                    </div>
+                    <div class="sm:col-span-5">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">City & Country</label>
+                        <input type="text" id="user-location" required maxlength="36" placeholder="e.g., Lisbon, Portugal" value="Toronto, Canada"
+                            class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-stone-200/90 focus:border-terracotta-500 focus:ring-2 focus:ring-terracotta-500/20 outline-none text-sm font-medium transition">
+                    </div>
+                </div>
+
+                <!-- Languages Spoken & Learning -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Languages You Speak</label>
+                        <input type="text" id="user-speaks" maxlength="40" value="English, French" placeholder="e.g., English, Hindi"
+                            class="w-full px-4 py-2.5 rounded-2xl bg-white/90 border border-stone-200/90 focus:border-terracotta-500 outline-none text-sm font-medium transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Curious to Learn</label>
+                        <input type="text" id="user-learning" maxlength="40" value="Japanese, Spanish" placeholder="e.g., Japanese, Italian"
+                            class="w-full px-4 py-2.5 rounded-2xl bg-white/90 border border-stone-200/90 focus:border-terracotta-500 outline-none text-sm font-medium transition">
+                    </div>
+                </div>
+
+                <!-- Connection Goal -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">Primary Connection Goal</label>
+                    <div id="goal-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Interests Picker (3 to 5) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500">Pick 3–5 Passions</label>
+                        <span id="interest-counter" class="text-xs font-semibold text-terracotta-600">4 / 5 selected</span>
+                    </div>
+                    <div id="interest-selector" class="flex flex-wrap gap-2">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- 10-Second Voice Passport Intro (Web Audio API + Fallback) -->
+                <div class="p-3.5 rounded-2xl bg-sand-100/90 border border-sand-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <button type="button" id="record-voice-btn" onclick="toggleVoiceRecording()"
+                            class="w-10 h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white flex items-center justify-center shadow-md transition shrink-0 cursor-pointer active:scale-95">
+                            <i data-lucide="mic" id="record-voice-icon" class="w-4 h-4"></i>
+                        </button>
+                        <div>
+                            <p class="text-xs font-bold text-sand-900 flex items-center gap-1.5">
+                                <span>Voice Passport Greeting (10s)</span>
+                                <span id="voice-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-white text-stone-600 border border-stone-200">Optional</span>
+                            </p>
+                            <p id="voice-helper-text" class="text-[11px] text-stone-500">Tap mic to record a warm hello or generate an acoustic signature.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div id="onboarding-waveform" class="flex items-center gap-1 h-7 px-3 rounded-xl bg-white/80 border border-stone-200/70">
+                            <!-- Bars injected via JS -->
+                        </div>
+                        <button type="button" id="play-user-voice-btn" onclick="playUserVoicePreview()" class="hidden p-2 rounded-xl bg-sand-900 text-white hover:bg-terracotta-600 transition cursor-pointer" title="Play Voice Intro">
+                            <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Short Bio -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Short Bio</label>
+                    <textarea id="user-bio" rows="2" maxlength="160" required
+                        class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-stone-200/90 focus:border-terracotta-500 focus:ring-2 focus:ring-terracotta-500/20 outline-none text-sm leading-relaxed transition resize-none">Chasing golden hour light, specialty pour-over coffee, and spontaneous conversations with curious minds anywhere on Earth.</textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <p class="text-xs text-stone-500 flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-sage-500"></i>
+                        Runs locally in your browser. Instant global matching.
+                    </p>
+                    <button type="submit"
+                        class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-sand-900 hover:bg-terracotta-600 text-white font-semibold text-sm shadow-lg shadow-sand-900/15 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]">
+                        <span>Launch Global Radar</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 2: MAIN APPLICATION SHELL (DISCOVERY + MATCHES + PROFILE)        -->
+    <!-- ===================================================================== -->
+    <div id="app-shell" class="hidden flex-1 flex flex-col max-w-6xl w-full mx-auto px-4 sm:px-6 py-4">
+        
+        <!-- Top Navigation Header -->
+        <header class="glass-panel rounded-3xl px-4 sm:px-6 py-3.5 mb-5 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-terracotta-500 to-amber-500 flex items-center justify-center text-white shadow-sm">
+                    <i data-lucide="globe" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-serif text-xl sm:text-2xl text-sand-900 leading-none">Kindred Global</span>
+                    <div class="hidden sm:flex items-center gap-1.5 text-[11px] text-stone-500 mt-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="live-online-count">1,428 explorers online worldwide</span>
+                        <span id="live-peer-pill" class="hidden ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                            +1 Live Tab Connected
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex items-center gap-1.5 sm:gap-2 bg-sand-100/90 p-1.5 rounded-2xl">
+                <button onclick="switchTab('discover')" id="tab-discover"
+                    class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-sand-900 shadow-sm cursor-pointer">
+                    <i data-lucide="compass" class="w-4 h-4 text-terracotta-500"></i>
+                    <span>Discover</span>
+                </button>
+                <button onclick="switchTab('matches')" id="tab-matches"
+                    class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-stone-600 hover:text-sand-900 relative cursor-pointer">
+                    <i data-lucide="message-circle-heart" class="w-4 h-4 text-terracotta-500"></i>
+                    <span>Matches</span>
+                    <span id="match-badge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta-500 text-white">0</span>
+                </button>
+                <button onclick="openLivePeerModal()" title="Live 2-Tab Peer Mode"
+                    class="p-2 rounded-xl text-stone-600 hover:bg-white/80 hover:text-emerald-700 transition cursor-pointer relative">
+                    <i data-lucide="radio-tower" class="w-4 h-4"></i>
+                    <span id="peer-dot-indicator" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
+                </button>
+                <button onclick="editPassport()" title="Edit Your Passport"
+                    class="p-2 rounded-xl text-stone-600 hover:bg-white/80 hover:text-sand-900 transition cursor-pointer">
+                    <i data-lucide="user-cog" class="w-4 h-4"></i>
+                </button>
+                <button onclick="resetAllSavedData()" title="Reset Saved Data"
+                    class="p-2 rounded-xl text-stone-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+            </nav>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- VIEW A: GLOBAL DISCOVERY RADAR & SWIPE DECK                       -->
+        <!-- ================================================================= -->
+        <main id="view-discover" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-8">
+            
+            <!-- Left Sidebar: World Radar & Filters -->
+            <aside class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+                <!-- User Passport Mini Card -->
+                <div class="flex items-center justify-between pb-4 border-b border-stone-200/70">
+                    <div class="flex items-center gap-3">
+                        <div id="user-avatar-initials" class="w-11 h-11 rounded-2xl bg-sand-900 text-amber-100 font-serif text-xl flex items-center justify-center shadow-sm">
+                            AR
+                        </div>
+                        <div>
+                            <h2 id="sidebar-user-name" class="font-bold text-sm text-sand-900">Alex Rivera, 27</h2>
+                            <p id="sidebar-user-loc" class="text-xs text-stone-500 flex items-center gap-1">
+                                <i data-lucide="map-pin" class="w-3 h-3 text-terracotta-500"></i>
+                                Toronto, Canada
+                            </p>
+                        </div>
+                    </div>
+                    <span id="deck-counter-pill" class="text-xs font-semibold px-3 py-1 rounded-full bg-sand-100 text-sand-800">
+                        8 signals
+                    </span>
+                </div>
+
+                <!-- Animated World Radar Graphic -->
+                <div class="relative h-44 rounded-2xl bg-gradient-to-b from-sand-900 to-stone-800 overflow-hidden flex items-center justify-center p-4 text-white">
+                    <div class="absolute w-48 h-48 rounded-full border border-white/10 animate-orbit">
+                        <span class="absolute -top-1 left-1/2 w-2 h-2 rounded-full bg-amber-300 shadow-sm shadow-amber-300"></span>
+                    </div>
+                    <div class="absolute w-32 h-32 rounded-full border border-dashed border-white/20 animate-orbit-reverse">
+                        <span class="absolute -bottom-1 right-4 w-2 h-2 rounded-full bg-terracotta-400"></span>
+                    </div>
+                    <div class="absolute w-16 h-16 rounded-full border border-white/15"></div>
+                    <div class="relative z-10 text-center">
+                        <div class="w-9 h-9 mx-auto rounded-full bg-terracotta-500/20 border border-terracotta-400/50 flex items-center justify-center mb-1.5">
+                            <i data-lucide="radio" class="w-4 h-4 text-terracotta-400 animate-pulse"></i>
+                        </div>
+                        <p class="font-serif text-lg tracking-wide text-amber-50">Global Signal Radar</p>
+                        <p id="radar-status-text" class="text-[11px] text-stone-300">Scanning: All Regions</p>
+                    </div>
+                </div>
+
+                <!-- Continent / Region Filter -->
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-2">Filter by Region</label>
+                    <div id="region-filters" class="flex flex-wrap gap-1.5">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Connection Intent Filter -->
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-2">Connection Intent</label>
+                    <div id="intent-filters" class="flex flex-wrap gap-1.5">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center/Right: Interactive Swipe Deck OR Interactive World Map Discovery -->
+            <section class="lg:col-span-7 flex flex-col items-center">
+                <!-- Mode Switcher Pill (Card Deck vs. World Map) -->
+                <div class="w-full max-w-md mb-4 flex items-center justify-between glass-panel p-1.5 rounded-2xl shadow-xs">
+                    <button onclick="setDiscoveryMode('deck')" id="mode-deck-btn"
+                        class="flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-sand-900 text-white shadow-sm transition cursor-pointer">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-terracotta-400"></i>
+                        <span>Card Deck</span>
+                    </button>
+                    <button onclick="setDiscoveryMode('map')" id="mode-map-btn"
+                        class="flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-stone-600 hover:text-sand-900 transition cursor-pointer">
+                        <i data-lucide="map" class="w-3.5 h-3.5 text-terracotta-500"></i>
+                        <span>World Map View</span>
+                    </button>
+                </div>
+
+                <!-- MODE 1: Card Stack Container -->
+                <div id="deck-mode-wrapper" class="w-full flex flex-col items-center">
+                    <div id="card-stage" class="relative w-full max-w-md h-[565px] sm:h-[595px] flex items-center justify-center">
+                        <!-- Dynamic Profile Card injected here -->
+                    </div>
+
+                    <!-- Action Control Bar -->
+                    <div id="action-controls" class="mt-5 flex items-center justify-center gap-4 sm:gap-6">
+                        <!-- Pass Button -->
+                        <button onclick="handleDecision('pass')" aria-label="Pass"
+                            class="group w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border border-stone-200/90 shadow-lg shadow-stone-900/5 hover:border-rose-300 hover:bg-rose-50 flex items-center justify-center text-stone-500 hover:text-rose-500 transition-all duration-200 active:scale-90 cursor-pointer">
+                            <i data-lucide="x" class="w-7 h-7 transition-transform group-hover:scale-110"></i>
+                        </button>
+
+                        <!-- Super Connect Button -->
+                        <button onclick="handleDecision('super')" aria-label="Super Connect"
+                            class="group w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white border border-amber-200 shadow-lg shadow-amber-500/10 hover:bg-amber-50 flex items-center justify-center text-amber-500 transition-all duration-200 active:scale-90 cursor-pointer"
+                            title="Super Connect (Guaranteed Match)">
+                            <i data-lucide="sparkles" class="w-6 h-6 transition-transform group-hover:rotate-12 group-hover:scale-110"></i>
+                        </button>
+
+                        <!-- Connect / Heart Button -->
+                        <button onclick="handleDecision('like')" aria-label="Connect"
+                            class="group w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-terracotta-500 to-rose-500 shadow-lg shadow-terracotta-500/30 hover:shadow-terracotta-500/45 flex items-center justify-center text-white transition-all duration-200 active:scale-90 cursor-pointer">
+                            <i data-lucide="heart" class="w-7 h-7 fill-current transition-transform group-hover:scale-110"></i>
+                        </button>
+                    </div>
+
+                    <!-- Subtle Keyboard Hint -->
+                    <p class="mt-3 text-[11px] text-stone-400 hidden sm:flex items-center gap-3">
+                        <span><kbd class="px-1.5 py-0.5 bg-white border border-stone-200 rounded text-stone-600">←</kbd> Pass</span>
+                        <span><kbd class="px-1.5 py-0.5 bg-white border border-stone-200 rounded text-stone-600">↑</kbd> Super Connect</span>
+                        <span><kbd class="px-1.5 py-0.5 bg-white border border-stone-200 rounded text-stone-600">→</kbd> Connect</span>
+                    </p>
+                </div>
+
+                <!-- MODE 2: Interactive Stylized World Map Discovery -->
+                <div id="map-mode-wrapper" class="hidden w-full glass-panel rounded-3xl p-4 sm:p-5 shadow-xl border border-stone-200/80 animate-pop-in">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="font-serif text-2xl text-sand-900">Global Signal Atlas</h3>
+                            <p class="text-xs text-stone-500">Hover or tap any glowing city beacon to inspect & connect directly</p>
+                        </div>
+                        <span id="map-active-count" class="text-xs font-bold px-3 py-1 rounded-full bg-terracotta-500/15 text-terracotta-600">8 Beacons</span>
+                    </div>
+
+                    <!-- Interactive SVG World Atlas -->
+                    <div class="relative w-full aspect-[16/10] rounded-2xl bg-gradient-to-b from-[#1E1A17] via-[#2A231E] to-[#171412] overflow-hidden border border-stone-800 shadow-inner">
+                        <svg id="world-map-svg" viewBox="0 0 800 480" class="w-full h-full select-none">
+                            <!-- Latitude / Longitude Grid Lines -->
+                            <g stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="4 4">
+                                <line x1="0" y1="120" x2="800" y2="120"/>
+                                <line x1="0" y1="240" x2="800" y2="240"/>
+                                <line x1="0" y1="360" x2="800" y2="360"/>
+                                <line x1="200" y1="0" x2="200" y2="480"/>
+                                <line x1="400" y1="0" x2="400" y2="480"/>
+                                <line x1="600" y1="0" x2="600" y2="480"/>
+                            </g>
+
+                            <!-- Stylized Continental Silhouettes -->
+                            <g fill="rgba(253, 246, 236, 0.09)" stroke="rgba(253, 246, 236, 0.22)" stroke-width="1.2" stroke-linejoin="round">
+                                <!-- North America -->
+                                <path d="M 75 75 L 185 65 L 245 105 L 230 165 L 185 205 L 165 235 L 140 215 L 105 160 L 65 120 Z"/>
+                                <!-- South America -->
+                                <path d="M 215 255 L 270 265 L 305 325 L 275 415 L 240 445 L 225 375 L 205 305 Z"/>
+                                <!-- Greenland / Iceland -->
+                                <path d="M 275 45 L 330 40 L 320 85 L 280 80 Z"/>
+                                <!-- Europe -->
+                                <path d="M 365 80 L 445 70 L 470 120 L 445 165 L 375 170 L 360 130 Z"/>
+                                <!-- Africa -->
+                                <path d="M 370 190 L 445 190 L 485 245 L 465 345 L 425 385 L 395 315 L 365 245 Z"/>
+                                <!-- Asia -->
+                                <path d="M 475 75 L 665 75 L 715 135 L 690 215 L 615 245 L 555 235 L 515 195 L 475 155 Z"/>
+                                <!-- Oceania -->
+                                <path d="M 625 305 L 710 305 L 725 365 L 675 395 L 620 365 Z"/>
+                            </g>
+
+                            <!-- Connection Arcs between User Hub & Global Beacons -->
+                            <g id="map-arcs-layer"></g>
+
+                            <!-- Interactive City Pins Layer -->
+                            <g id="map-pins-layer"></g>
+                        </svg>
+
+                        <!-- Floating Hover Tooltip -->
+                        <div id="map-hover-tooltip" class="hidden pointer-events-none absolute z-20 glass-dark text-white px-3 py-2 rounded-xl text-xs shadow-xl border border-white/15 transition-all">
+                            <p id="map-tt-name" class="font-bold text-amber-200">Name</p>
+                            <p id="map-tt-meta" class="text-[11px] text-stone-300">City • Match%</p>
+                        </div>
+                    </div>
+
+                    <!-- Selected Map Pin Quick-Inspect Card -->
+                    <div id="map-selected-drawer" class="mt-4 p-4 rounded-2xl bg-white/90 border border-stone-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div id="map-sel-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-terracotta-500 to-amber-500 text-white font-serif text-xl flex items-center justify-center shrink-0 shadow-sm">ST</div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 id="map-sel-name" class="font-bold text-sm text-sand-900">Sora Takahashi, 26</h4>
+                                    <span id="map-sel-compat" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">94% Match</span>
+                                </div>
+                                <p id="map-sel-loc" class="text-xs text-stone-500 truncate">Kyoto, Japan · Local Time 02:01 AM</p>
+                                <p id="map-sel-bio" class="text-xs text-stone-700 line-clamp-1 mt-1">Analog film photographer restoring wooden machiya townhouses...</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
+                            <button onclick="inspectMapProfileFull()" class="px-3.5 py-2 rounded-xl bg-sand-100 hover:bg-sand-200 text-xs font-semibold text-sand-800 transition cursor-pointer">
+                                Passport
+                            </button>
+                            <button onclick="connectFromMap()" class="px-4 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i>
+                                <span>Connect</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================================================================= -->
+        <!-- VIEW B: MATCHES & REAL-TIME SIMULATED CHAT                        -->
+        <!-- ================================================================= -->
+        <main id="view-matches" class="hidden flex-1 glass-panel rounded-3xl shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[580px] mb-6">
+            
+            <!-- Left Column: Match List -->
+            <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-stone-200/80 flex flex-col bg-white/40">
+                <div class="p-4 sm:p-5 border-b border-stone-200/70">
+                    <h2 class="font-serif text-2xl text-sand-900">Your Connections</h2>
+                    <p class="text-xs text-stone-500 mt-0.5">Real-time conversations across time zones</p>
+                </div>
+                <div id="matches-list" class="flex-1 overflow-y-auto p-3 space-y-2 max-h-[240px] md:max-h-none">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Right Column: Active Conversation Window -->
+            <div class="md:col-span-8 flex flex-col bg-white/60 relative">
+                <!-- Empty State when no match selected -->
+                <div id="chat-empty-state" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                    <div class="w-16 h-16 rounded-3xl bg-sand-100 flex items-center justify-center text-terracotta-500 mb-4">
+                        <i data-lucide="send" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl text-sand-900">Start a global dialogue</h3>
+                    <p class="text-sm text-stone-500 max-w-sm mt-1">Select a connection on the left or keep discovering profiles around the world to spark new conversations.</p>
+                    <button onclick="switchTab('discover')" class="mt-5 px-5 py-2.5 rounded-xl bg-sand-900 text-white text-xs font-semibold hover:bg-terracotta-600 transition cursor-pointer">
+                        Explore Global Profiles
+                    </button>
+                </div>
+
+                <!-- Active Chat Interface -->
+                <div id="chat-active-container" class="hidden flex-1 flex flex-col h-full">
+                    <!-- Chat Header -->
+                    <div class="px-4 sm:px-5 py-3 border-b border-stone-200/80 bg-white/85 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div id="chat-header-avatar" class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-serif text-xl shadow-sm shrink-0"></div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h3 id="chat-header-name" class="font-bold text-sm sm:text-base text-sand-900 truncate">Name</h3>
+                                        <span id="chat-header-compat" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">94% Match</span>
+                                    </div>
+                                    <p id="chat-header-meta" class="text-xs text-stone-500 truncate">City • Local Time</p>
+                                    <p id="chat-header-langs" class="text-[11px] text-terracotta-600 font-medium truncate mt-0.5">Speaks: Japanese, English</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="launchTwoTruthsGame()" title="Play Two Truths & a Lie"
+                                    class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="dices" class="w-3.5 h-3.5 text-amber-600"></i>
+                                    <span class="hidden sm:inline">2 Truths & a Lie</span>
+                                </button>
+                                <button onclick="viewMatchProfileModal()" class="px-3 py-1.5 rounded-xl bg-sand-100 hover:bg-sand-200 text-xs font-semibold text-sand-800 transition cursor-pointer">
+                                    Passport
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Timezone 'Golden Hour' Overlap Bar & Virtual Coffee Scheduler -->
+                        <div class="p-2.5 rounded-2xl bg-gradient-to-r from-amber-50 via-sand-100 to-orange-50 border border-amber-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-700 flex items-center justify-center shrink-0">
+                                    <i data-lucide="sun-moon" class="w-3.5 h-3.5"></i>
+                                </span>
+                                <div>
+                                    <p class="font-bold text-sand-900 text-[11px]" id="golden-hour-title">Golden Hour Overlap: 7:30 PM Your Time ↔ 11:00 AM Theirs</p>
+                                    <p class="text-[10px] text-stone-500" id="golden-hour-sub">Both awake & ideal for a live cultural catch-up</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="sendVirtualCoffeeInvite()"
+                                class="shrink-0 px-3 py-1.5 rounded-xl bg-sand-900 hover:bg-terracotta-600 text-white text-[11px] font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
+                                <i data-lucide="coffee" class="w-3.5 h-3.5 text-amber-300"></i>
+                                <span>Propose Virtual Coffee</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Messages Feed -->
+                    <div id="chat-messages-feed" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3.5 max-h-[340px] sm:max-h-[380px]">
+                        <!-- Messages injected here -->
+                    </div>
+
+                    <!-- Typing Indicator -->
+                    <div id="typing-indicator" class="hidden px-6 py-1.5 text-xs text-stone-400 italic flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta-400 animate-bounce"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta-400 animate-bounce" style="animation-delay: 0.15s"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta-400 animate-bounce" style="animation-delay: 0.3s"></span>
+                        <span id="typing-name" class="ml-1">typing...</span>
+                    </div>
+
+                    <!-- Smart Icebreaker Suggestions Bar -->
+                    <div class="px-4 pt-2.5 pb-1.5 bg-sand-50/90 border-t border-stone-200/60">
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="smart-icebreakers">
+                            <!-- Tailored prompt chips injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Message Input Form -->
+                    <form id="chat-form" class="p-3 sm:p-4 bg-white/90 border-t border-stone-200/80 flex items-center gap-2.5">
+                        <input type="text" id="chat-input" autocomplete="off" placeholder="Write a thoughtful message..."
+                            class="flex-1 px-4 py-3 rounded-2xl bg-sand-100/80 border border-transparent focus:border-terracotta-400 focus:bg-white outline-none text-sm transition">
+                        <button type="submit"
+                            class="px-5 py-3 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold text-sm shadow-md shadow-terracotta-500/20 transition flex items-center gap-1.5 cursor-pointer active:scale-95">
+                            <span class="hidden sm:inline">Send</span>
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: INSTANT GLOBAL MATCH CELEBRATION OVERLAY                       -->
+    <!-- ===================================================================== -->
+    <div id="match-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-sand-900/75 backdrop-blur-md">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 text-center shadow-2xl animate-pop-in relative overflow-hidden">
+            <!-- Decorative Confetti Glow -->
+            <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 bg-gradient-to-tr from-terracotta-400/30 to-amber-300/30 rounded-full blur-2xl pointer-events-none"></div>
+
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-terracotta-500/15 text-terracotta-600 text-xs font-bold uppercase tracking-wider mb-3">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                Cosmic Alignment
+            </span>
+
+            <h2 class="font-serif text-4xl sm:text-5xl text-sand-900 leading-none">It’s a Global Match!</h2>
+            <p id="match-modal-subtitle" class="text-sm text-stone-600 mt-2">You and Sofia connected across 6,400 km.</p>
+
+            <!-- Overlapping Avatars -->
+            <div class="my-6 flex items-center justify-center">
+                <div id="match-user-avatar" class="w-20 h-20 rounded-full bg-sand-900 text-amber-100 border-4 border-white shadow-xl flex items-center justify-center font-serif text-3xl -mr-3 z-10">A</div>
+                <div class="w-9 h-9 rounded-full bg-terracotta-500 text-white flex items-center justify-center shadow-md z-20 border-2 border-white">
+                    <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+                </div>
+                <div id="match-partner-avatar" class="w-20 h-20 rounded-full text-white border-4 border-white shadow-xl flex items-center justify-center font-serif text-3xl -ml-3 z-10">S</div>
+            </div>
+
+            <!-- Shared Interests Pills -->
+            <div id="match-shared-tags" class="flex flex-wrap justify-center gap-1.5 mb-6"></div>
+
+            <!-- Quick Icebreaker Form -->
+            <div class="space-y-2.5">
+                <div class="flex gap-2">
+                    <input type="text" id="quick-icebreaker-input" placeholder="Say hello across the globe..."
+                        class="flex-1 px-4 py-3 rounded-2xl bg-white border border-stone-200 text-sm outline-none focus:border-terracotta-500">
+                    <button onclick="sendQuickIcebreaker()"
+                        class="px-5 py-3 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold text-sm shadow-md transition cursor-pointer">
+                        Send
+                    </button>
+                </div>
+                <button onclick="closeMatchModal()" class="w-full py-2.5 text-xs font-semibold text-stone-500 hover:text-sand-900 transition cursor-pointer">
+                    Keep Exploring the World
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: VIEW FULL PASSPORT DETAILS                                     -->
+    <!-- ===================================================================== -->
+    <div id="passport-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-sand-900/60 backdrop-blur-sm">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 shadow-2xl animate-pop-in">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div id="pm-avatar" class="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-serif text-2xl shadow-md"></div>
+                    <div>
+                        <h3 id="pm-name" class="font-serif text-2xl text-sand-900">Name</h3>
+                        <p id="pm-loc" class="text-xs text-stone-500">City, Country</p>
+                        <p id="pm-langs" class="text-[11px] font-semibold text-terracotta-600 mt-0.5">Languages</p>
+                    </div>
+                </div>
+                <button onclick="closePassportModal()" class="p-2 rounded-xl bg-sand-100 hover:bg-sand-200 text-stone-600 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p id="pm-bio" class="text-sm text-stone-700 leading-relaxed mb-4"></p>
+            <div class="p-3.5 rounded-2xl bg-sand-100/90 mb-4">
+                <p id="pm-prompt-q" class="text-[11px] font-bold uppercase tracking-wider text-terracotta-600 mb-1">Prompt</p>
+                <p id="pm-prompt-a" class="text-sm font-medium text-sand-900 italic">"Answer"</p>
+            </div>
+            <div id="pm-tags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: LIVE 2-TAB PEER-TO-PEER DISCOVERY & CHAT                       -->
+    <!-- ===================================================================== -->
+    <div id="peer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-sand-900/65 backdrop-blur-sm">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 shadow-2xl animate-pop-in space-y-4">
+            <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                        <i data-lucide="radio-tower" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-2xl text-sand-900">Live 2-Tab Peer Radar</h3>
+                        <p class="text-xs text-stone-500">Zero-server real-time matching via BroadcastChannel</p>
+                    </div>
+                </div>
+                <button onclick="closePeerModal()" class="p-2 rounded-xl bg-sand-100 hover:bg-sand-200 text-stone-600 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-sand-100/90 border border-sand-200/80 text-xs text-stone-700 space-y-1.5 leading-relaxed">
+                <p><strong class="text-sand-900">How to test live multi-user matching:</strong></p>
+                <p>1. Open this page in a <strong>second browser tab</strong> (or click the button below).</p>
+                <p>2. Give the second tab a different Passport name & city, then launch its radar.</p>
+                <p>3. Both tabs will immediately appear in each other's <strong>Discover Deck</strong> & <strong>World Map</strong> with real-time live chat!</p>
+            </div>
+
+            <div id="peer-status-list" class="space-y-2">
+                <!-- Active peer tabs listed dynamically -->
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+                <button onclick="spawnSimulatedPeerTab()"
+                    class="flex-1 py-3 px-4 rounded-2xl bg-sand-900 hover:bg-terracotta-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <span>Open 2nd Live Tab</span>
+                </button>
+                <button onclick="broadcastPeerPresence()"
+                    class="py-3 px-4 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-semibold transition cursor-pointer">
+                    Ping Tabs
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC & CURATED GLOBAL DATASET                            -->
+    <!-- ===================================================================== -->
+    <script>
+        // --- 2. Application State & Persistence Keys ---
+        const STORAGE_KEY = "kindred_global_state_v1";
+        const TAB_SESSION_ID = "tab-" + Math.random().toString(36).slice(2, 9);
+        const peerChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("kindred_global_live_mesh") : null;
+
+        let livePeerProfiles = new Map(); // tabId -> profile object from other open tabs
+
+        let state = {
+            onboarded: false,
+            user: {
+                name: "Alex Rivera",
+                age: 27,
+                location: "Toronto, Canada",
+                speaks: "English, French",
+                learning: "Japanese, Spanish",
+                goal: "Cultural Exchange",
+                interests: ["Photography", "Coffee", "Travel", "Indie Music"],
+                bio: "Chasing golden hour light, specialty pour-over coffee, and spontaneous conversations with curious minds anywhere on Earth.",
+                hasVoiceIntro: false,
+                voiceBlobUrl: null
+            },
+            discoveryMode: "deck", // "deck" | "map"
+            selectedMapProfileId: "p1",
+            selectedRegion: "All Regions",
+            selectedIntent: "All Goals",
+            swipedIds: new Set(),
+            matches: [], // Array of { profile, compatibility, matchedAt, messages: [], unread: 0, replyIndex: 0, gamePlayed: false }
+            activeChatId: null,
+            latestMatchModalProfile: null,
+            isRecording: false,
+            mediaRecorder: null,
+            recordingTimeout: null,
+            playingVoiceId: null
+        };
+
+        // --- 2B. localStorage Save & Restore ---
+        function saveStateToStorage() {
+            try {
+                const serializable = {
+                    onboarded: state.onboarded,
+                    user: {
+                        ...state.user,
+                        voiceBlobUrl: null // Blob URLs are session-scoped
+                    },
+                    discoveryMode: state.discoveryMode,
+                    selectedMapProfileId: state.selectedMapProfileId,
+                    selectedRegion: state.selectedRegion,
+                    selectedIntent: state.selectedIntent,
+                    swipedIds: Array.from(state.swipedIds),
+                    matches: state.matches,
+                    activeChatId: state.activeChatId
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+            } catch (err) {
+                console.warn("Could not persist state:", err);
+            }
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.user) return false;
+
+                state.onboarded = Boolean(parsed.onboarded);
+                state.user = { ...state.user, ...parsed.user };
+                state.discoveryMode = parsed.discoveryMode || "deck";
+                state.selectedMapProfileId = parsed.selectedMapProfileId || "p1";
+                state.selectedRegion = parsed.selectedRegion || "All Regions";
+                state.selectedIntent = parsed.selectedIntent || "All Goals";
+                state.swipedIds = new Set(parsed.swipedIds || []);
+                state.matches = Array.isArray(parsed.matches) ? parsed.matches : [];
+                state.activeChatId = parsed.activeChatId || null;
+                return true;
+            } catch (err) {
+                console.warn("Could not restore state:", err);
+                return false;
+            }
+        }
+
+        function resetAllSavedData() {
+            localStorage.removeItem(STORAGE_KEY);
+            state.onboarded = false;
+            state.swipedIds.clear();
+            state.matches = [];
+            state.activeChatId = null;
+            document.getElementById("app-shell").classList.add("hidden");
+            document.getElementById("onboarding-screen").classList.remove("hidden");
+            renderOnboardingSelectors();
+            showToast("Saved passport & match history cleared.", "amber");
+        }
+
+        // --- 2C. Live Multi-Tab Peer-to-Peer Mesh (BroadcastChannel) ---
+        function buildCurrentTabPeerProfile() {
+            const initials = state.user.name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2) || "LP";
+            const speaksArr = state.user.speaks.split(",").map(s => s.trim()).filter(Boolean);
+            const learningArr = state.user.learning.split(",").map(s => s.trim()).filter(Boolean);
+            const parts = state.user.location.split(",");
+            const city = (parts[0] || "Live Tab").trim();
+            const country = (parts[1] || "Browser Peer").trim();
+
+            return {
+                id: "peer_" + TAB_SESSION_ID,
+                peerTabId: TAB_SESSION_ID,
+                isLivePeer: true,
+                name: state.user.name,
+                age: state.user.age,
+                city,
+                country,
+                region: "Americas",
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+                mapCoords: { x: 225, y: 155 },
+                distanceKm: 0,
+                goal: state.user.goal,
+                speaks: speaksArr.length ? speaksArr : ["English"],
+                learning: learningArr.length ? learningArr : ["Spanish"],
+                voicePitch: [270, 320, 300, 350, 310, 280],
+                voiceDuration: "0:08",
+                goldenHour: "Live Now · Same Browser Session",
+                interests: state.user.interests,
+                gradient: "from-emerald-600 via-teal-600 to-cyan-600",
+                initials,
+                avatarSvg: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" fill="#059669"/><circle cx="60" cy="60" r="42" stroke="rgba(255,255,255,0.28)" stroke-width="5" fill="none"/><circle cx="60" cy="50" r="20" fill="#A7F3D0"/></svg>`,
+                bio: state.user.bio,
+                promptQ: "Live Browser Explorer",
+                promptA: `Connected in real time from ${state.user.location}!`,
+                likesBack: true,
+                nativeGreeting: {
+                    original: `Hey! I'm live in another browser tab right now from ${state.user.location}. Let's chat in real time!`,
+                    translation: null
+                },
+                twoTruths: {
+                    statements: [
+                        "I'm chatting live from a second browser tab right now.",
+                        "I love discovering cultures around the world.",
+                        "I'm an automated bot."
+                    ],
+                    lieIndex: 2,
+                    revealNote: "100% real human in your other browser tab!"
+                },
+                replies: []
+            };
+        }
+
+        function broadcastPeerPresence() {
+            if (!peerChannel || !state.onboarded) return;
+            peerChannel.postMessage({
+                type: "PEER_HELLO",
+                senderTabId: TAB_SESSION_ID,
+                profile: buildCurrentTabPeerProfile()
+            });
+        }
+
+        if (peerChannel) {
+            peerChannel.onmessage = (event) => {
+                const msg = event.data;
+                if (!msg || msg.senderTabId === TAB_SESSION_ID) return;
+
+                if (msg.type === "PEER_HELLO") {
+                    const isNew = !livePeerProfiles.has(msg.senderTabId);
+                    livePeerProfiles.set(msg.senderTabId, msg.profile);
+                    updateLivePeerUI();
+                    renderDiscoveryCard();
+                    renderWorldMap();
+
+                    if (isNew && state.onboarded) {
+                        showToast(`Live explorer ${msg.profile.name} joined from another tab!`, "emerald");
+                        // Reply back so the new tab discovers us too
+                        peerChannel.postMessage({
+                            type: "PEER_ACK",
+                            senderTabId: TAB_SESSION_ID,
+                            targetTabId: msg.senderTabId,
+                            profile: buildCurrentTabPeerProfile()
+                        });
+                    }
+                } else if (msg.type === "PEER_ACK" && msg.targetTabId === TAB_SESSION_ID) {
+                    livePeerProfiles.set(msg.senderTabId, msg.profile);
+                    updateLivePeerUI();
+                    renderDiscoveryCard();
+                    renderWorldMap();
+                } else if (msg.type === "PEER_CONNECT" && msg.targetTabId === TAB_SESSION_ID) {
+                    const remoteProfile = msg.profile;
+                    livePeerProfiles.set(msg.senderTabId, remoteProfile);
+                    const enriched = { ...remoteProfile, compatibility: calculateCompatibility(remoteProfile) };
+                    state.swipedIds.add(enriched.id);
+                    renderDiscoveryCard();
+                    renderWorldMap();
+                    createGlobalMatch(enriched, false, true);
+                    saveStateToStorage();
+                } else if (msg.type === "PEER_CHAT" && msg.targetTabId === TAB_SESSION_ID) {
+                    const senderProfileId = "peer_" + msg.senderTabId;
+                    let match = state.matches.find(m => m.profile.id === senderProfileId);
+                    if (!match && livePeerProfiles.has(msg.senderTabId)) {
+                        const rp = livePeerProfiles.get(msg.senderTabId);
+                        createGlobalMatch({ ...rp, compatibility: calculateCompatibility(rp) }, false, true);
+                        match = state.matches.find(m => m.profile.id === senderProfileId);
+                    }
+                    if (match) {
+                        match.messages.push({
+                            id: "m-" + Date.now(),
+                            sender: "them",
+                            type: "text",
+                            text: msg.text,
+                            translation: null,
+                            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        });
+                        if (state.activeChatId !== senderProfileId) {
+                            match.unread += 1;
+                            updateMatchBadge();
+                            showToast(`New live message from ${match.profile.name}!`, "emerald");
+                        } else {
+                            renderChatMessages(match);
+                        }
+                        renderMatchesList();
+                        saveStateToStorage();
+                    }
+                }
+            };
+        }
+
+        function updateLivePeerUI() {
+            const count = livePeerProfiles.size;
+            const pill = document.getElementById("live-peer-pill");
+            const dot = document.getElementById("peer-dot-indicator");
+            if (pill) {
+                if (count > 0) {
+                    pill.classList.remove("hidden");
+                    pill.textContent = `+${count} Live Tab${count > 1 ? 's' : ''} Connected`;
+                } else {
+                    pill.classList.add("hidden");
+                }
+            }
+            if (dot) {
+                dot.classList.toggle("hidden", count === 0);
+            }
+            renderPeerModalList();
+        }
+
+        function openLivePeerModal() {
+            broadcastPeerPresence();
+            renderPeerModalList();
+            document.getElementById("peer-modal").classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closePeerModal() {
+            document.getElementById("peer-modal").classList.add("hidden");
+        }
+
+        function renderPeerModalList() {
+            const container = document.getElementById("peer-status-list");
+            if (!container) return;
+            const peers = Array.from(livePeerProfiles.values());
+            if (peers.length === 0) {
+                container.innerHTML = `<p class="text-xs text-stone-400 text-center py-2">No other Kindred tabs detected yet.</p>`;
+                return;
+            }
+            container.innerHTML = peers.map(p => `
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-emerald-950">${p.name}, ${p.age} <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-200/80 text-emerald-900 ml-1">LIVE TAB</span></p>
+                        <p class="text-[11px] text-emerald-800">${p.city}, ${p.country} · ${p.goal}</p>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                </div>
+            `).join("");
+        }
+
+        function spawnSimulatedPeerTab() {
+            try {
+                window.open(window.location.href, "_blank");
+            } catch (_) {
+                showToast("Open this page URL in a second browser tab to connect live!", "amber");
+            }
+        }
+
+        // --- 3. Initialization & Onboarding Setup ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const restored = loadStateFromStorage();
+            hydrateOnboardingInputs();
+            renderOnboardingSelectors();
+            renderOnboardingWaveform(false);
+
+            if (restored && state.onboarded) {
+                syncUserHeaderUI();
+                document.getElementById("onboarding-screen").classList.add("hidden");
+                document.getElementById("app-shell").classList.remove("hidden");
+                renderFilterControls();
+                renderDiscoveryCard();
+                renderWorldMap();
+                updateMatchBadge();
+                broadcastPeerPresence();
+                showToast(`Welcome back, ${state.user.name}! Passport & matches restored.`, "emerald");
+            }
+            lucide.createIcons();
+        });
+
+        function hydrateOnboardingInputs() {
+            document.getElementById("user-name").value = state.user.name;
+            document.getElementById("user-age").value = state.user.age;
+            document.getElementById("user-location").value = state.user.location;
+            document.getElementById("user-speaks").value = state.user.speaks;
+            document.getElementById("user-learning").value = state.user.learning;
+            document.getElementById("user-bio").value = state.user.bio;
+        }
+
+        function syncUserHeaderUI() {
+            document.getElementById("sidebar-user-name").textContent = `${state.user.name}, ${state.user.age}`;
+            document.getElementById("sidebar-user-loc").textContent = state.user.location;
+            const initials = state.user.name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+            document.getElementById("user-avatar-initials").textContent = initials || "U";
+            document.getElementById("match-user-avatar").textContent = initials || "U";
+        }
+
+        // --- 3B. Curated Global Dataset & Constants ---
+        const CONNECTION_GOALS = [
+            { id: "Dating", label: "Global Dating", icon: "heart" },
+            { id: "Cultural Exchange", label: "Culture Swap", icon: "languages" },
+            { id: "Deep Friendship", label: "Deep Friendship", icon: "users" },
+            { id: "Travel Buddy", label: "Travel Buddy", icon: "plane" }
+        ];
+
+        const ALL_INTERESTS = [
+            "Photography", "Coffee", "Travel", "Indie Music", "Hiking",
+            "Books", "Cinema", "Culinary Arts", "Coding", "Surfing",
+            "Architecture", "Sci-Fi"
+        ];
+
+        const REGIONS = ["All Regions", "Asia", "Europe", "Americas", "Africa", "Oceania"];
+
+        const GLOBAL_PROFILES = [
+            {
+                id: "p1",
+                name: "Sora Takahashi",
+                age: 26,
+                city: "Kyoto",
+                country: "Japan",
+                region: "Asia",
+                timezone: "Asia/Tokyo",
+                mapCoords: { x: 668, y: 162 },
+                distanceKm: 10340,
+                goal: "Cultural Exchange",
+                speaks: ["Japanese", "English"],
+                learning: ["French", "Spanish"],
+                voicePitch: [310, 355, 330, 390, 350, 305],
+                voiceDuration: "0:08",
+                goldenHour: "8:00 PM Your Time ↔ 9:00 AM Kyoto",
+                interests: ["Photography", "Coffee", "Architecture", "Books", "Travel"],
+                gradient: "from-amber-600 via-orange-600 to-rose-600",
+                initials: "ST",
+                avatarSvg: `<svg viewBox="0 0 120 120" class="w-full h-full"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#E11D48"/></linearGradient></defs><rect width="120" height="120" fill="url(#g1)"/><circle cx="90" cy="28" r="34" fill="rgba(255,255,255,0.14)"/><circle cx="60" cy="50" r="20" fill="#FDE68A"/></svg>`,
+                bio: "Analog film photographer restoring wooden machiya townhouses in Kyoto. Always hunting for quiet kissaten coffee shops and rain-soaked temple alleys.",
+                promptQ: "A ritual from my city I'd share with you",
+                promptA: "Morning matcha by the Kamo River before the city wakes up, followed by trading film rolls.",
+                likesBack: true,
+                nativeGreeting: {
+                    original: "こんにちは！京都から挨拶を送ります。共通の趣味が多くて嬉しいです！",
+                    translation: "Hello! Sending greetings from Kyoto. I'm so happy we share so many interests!"
+                },
+                twoTruths: {
+                    statements: [
+                        "I develop my own 35mm black-and-white film in a tiny closet darkroom.",
+                        "I've walked the entire 1,200 km Shikoku 88-temple pilgrimage.",
+                        "I've never tried ramen in my entire life."
+                    ],
+                    lieIndex: 2,
+                    revealNote: "Haha obvious one! I have a spreadsheet ranking 60+ Kyoto ramen shops—the darkroom and pilgrimage are 100% real!"
+                },
+                replies: [
+                    {
+                        original: "一期一会 (Ichi-go ichi-e) means treasuring each unrepeatable encounter. What's a place near you that feels magical at sunrise?",
+                        translation: null
+                    },
+                    {
+                        original: "またいつでも話しましょう！ Next time you pass through Japan, I'll show you the hidden bamboo trails in Arashiyama.",
+                        translation: "Let's talk again anytime! Next time you pass through Japan, I'll show you the hidden bamboo trails in Arashiyama."
+                    },
+                    {
+                        original: "If you could frame one memory from this year as a photograph, what would it look like?",
+                        translation: null
+                    }
+                ]
+            },
+            {
+                id: "p2",
+                name: "Mateo Alverez",
+                age: 29,
+                city: "Lisbon",
+                country: "Portugal",
+                region: "Europe",
+                timezone: "Europe/Lisbon",
+                mapCoords: { x: 368, y: 152 },
+                distanceKm: 5740,
+                goal: "Travel Buddy",
+                speaks: ["Portuguese", "Spanish", "English"],
+                learning: ["Japanese"],
+                voicePitch: [220, 260, 240, 290, 250, 210],
+                voiceDuration: "0:09",
+                goldenHour: "4:00 PM Your Time ↔ 9:00 PM Lisbon",
+                interests: ["Surfing", "Culinary Arts", "Travel", "Indie Music", "Photography"],
+                gradient: "from-sky-600 via-teal-600 to-emerald-600",
+                initials: "MA",
+                avatarSvg: `<svg viewBox="0 0 120 120" class="w-full h-full"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs><rect width="120" height="120" fill="url(#g2)"/><circle cx="30" cy="30" r="40" fill="rgba(255,255,255,0.12)"/><path d="M10 115 C 35 75, 85 75, 110 115" fill="rgba(255,255,255,0.2)"/><circle cx="60" cy="50" r="21" fill="#FED7AA"/></svg>`,
+                bio: "Marine biologist & dawn-patrol surfer. Always down to swap secret coastal road-trip routes or cook seafood cataplana.",
+                promptQ: "My ideal spontaneous adventure",
+                promptA: "Catching sunrise waves at Ericeira, then driving down the Alentejo coast with zero itinerary and a good playlist.",
+                likesBack: true,
+                nativeGreeting: {
+                    original: "Olá! A brisa do Atlântico está incrível hoje em Lisboa. Que bom que nos conectamos!",
+                    translation: "Hello! The Atlantic breeze is incredible today in Lisbon. So glad we connected!"
+                },
+                twoTruths: {
+                    statements: [
+                        "I tagged sea turtles off the Azores islands for a marine research project.",
+                        "I can bake pastéis de nata from scratch without looking at a recipe.",
+                        "I've never actually learned how to ride a bicycle."
+                    ],
+                    lieIndex: 2,
+                    revealNote: "Good eye! I bike along the Tagus riverfront almost every evening—the turtle tagging and custard tarts are true!"
+                },
+                replies: [
+                    {
+                        original: "Saudade is my favorite Portuguese word—it's a nostalgic longing for places you haven't even visited yet. Where's next on your map?",
+                        translation: null
+                    },
+                    {
+                        original: "Vamos tomar um café! Next time you're near Europe, pastéis de nata by the river are on me.",
+                        translation: "Let's grab a coffee! Next time you're near Europe, pastéis de nata by the river are on me."
+                    },
+                    {
+                        original: "What's your go-to comfort dish to cook or eat after a long week?",
+                        translation: null
+                    }
+                ]
+            },
+            {
+                id: "p3",
+                name: "Amara Okafor",
+                age: 27,
+                city: "Nairobi",
+                country: "Kenya",
+                region: "Africa",
+                timezone: "Africa/Nairobi",
+                mapCoords: { x: 454, y: 262 },
+                distanceKm: 12180,
+                goal: "Deep Friendship",
+                speaks: ["Swahili", "English"],
+                learning: ["Spanish"],
+                voicePitch: [280, 330, 310, 360, 340, 290],
+                voiceDuration: "0:07",
+                goldenHour: "1:30 PM Your Time ↔ 9:30 PM Nairobi",
+                interests: ["Coding", "Sci-Fi", "Books", "Hiking", "Coffee"],
+                gradient: "from-violet-600 via-purple-600 to-amber-600",
+                initials: "AO",
+                avatarSvg: `<svg viewBox="0 0 120 120" class="w-full h-full"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><rect width="120" height="120" fill="url(#g3)"/><polygon points="60,12 108,95 12,95" fill="rgba(255,255,255,0.1)"/><circle cx="60" cy="50" r="20" fill="#FDE047"/></svg>`,
+                bio: "Creative technologist building open-source climate tools. Obsessed with Afrofuturism novels and weekend hikes in Karura Forest.",
+                promptQ: "Two truths and a dream",
+                promptA: "I've hiked Mount Kenya twice, I collect vintage sci-fi paperbacks, and I want to watch the aurora from a glass igloo.",
+                likesBack: true,
+                nativeGreeting: {
+                    original: "Habari yako! Nafurahi sana tumekutana hapa—our shared curiosity practically lit up the radar.",
+                    translation: "How are you! I'm so happy we met here—our shared curiosity practically lit up the radar."
+                },
+                twoTruths: {
+                    statements: [
+                        "I once had a giraffe peek right into my office window in Nairobi.",
+                        "I own over 90 vintage sci-fi paperbacks from the 1970s.",
+                        "I dislike coffee and only drink hot chocolate."
+                    ],
+                    lieIndex: 2,
+                    revealNote: "Busted! Living in Kenya and disliking Kenyan AA roast would be illegal—and yes, Nairobi National Park borders the city so giraffes really do visit!"
+                },
+                replies: [
+                    {
+                        original: "Asante! Have you read anything lately that completely shifted how you look at the future?",
+                        translation: "Thank you! Have you read anything lately that completely shifted how you look at the future?"
+                    },
+                    {
+                        original: "Karibu Nairobi anytime—we definitely need to compare local coffee rituals!",
+                        translation: "Welcome to Nairobi anytime—we definitely need to compare local coffee rituals!"
+                    },
+                    {
+                        original: "If you could build any whimsical gadget tomorrow, what would it do?",
+                        translation: null
+                    }
+                ]
+            },
+            {
+                id: "p4",
+                name: "Clara Lindqvist",
+                age: 28,
+                city: "Stockholm",
+                country: "Sweden",
+                region: "Europe",
+                timezone: "Europe/Stockholm",
+                mapCoords: { x: 422, y: 102 },
+                distanceKm: 6320,
+                goal: "Dating",
+                speaks: ["Swedish", "English", "German"],
+                learning: ["Italian"],
+                voicePitch: [330, 370, 340, 410, 360, 325],
+                voiceDuration: "0:08",
+                goldenHour: "3:00 PM Your Time ↔ 9:00 PM Stockholm",
+                interests: ["Cinema", "Architecture", "Coffee", "Hiking", "Indie Music"],
+                gradient: "from-rose-500 via-pink-600 to-indigo-600",
+                initials: "CL",
+                avatarSvg: `<svg viewBox="0 0 120 120" class="w-full h-full"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient></defs><rect width="120" height="120" fill="url(#g4)"/><circle cx="85" cy="85" r="42" fill="rgba(255,255,255,0.12)"/><circle cx="60" cy="50" r="20" fill="#FECDD3"/></svg>`,
+                bio: "Set designer for Nordic indie films. I believe fika (cardamom buns + espresso) can solve 90% of life's problems.",
+                promptQ: "The fastest way to win me over",
+                promptA: "Send me a song that feels like driving through a city at 2 AM, or debate me on the best movie ending ever.",
+                likesBack: true,
+                nativeGreeting: {
+                    original: "Hej från Stockholm! Din profil gav mig direkt så bra energi. Hur är läget hos dig?",
+                    translation: "Hey from Stockholm! Your profile immediately gave me such good energy. How are things with you?"
+                },
+                twoTruths: {
+                    statements: [
+                        "I built a miniature 1:20 scale haunted hotel for an indie thriller.",
+                        "I've gone ice-swimming in the Baltic Sea in January.",
+                        "I've never seen a single Studio Ghibli film."
+                    ],
+                    lieIndex: 2,
+                    revealNote: "Spot on! Spirited Away is literally my #1 inspiration for set design!"
+                },
+                replies: [
+                    {
+                        original: "Dags för fika! What's one film or album you wish you could experience again for the very first time?",
+                        translation: "Time for fika! What's one film or album you wish you could experience again for the very first time?"
+                    },
+                    {
+                        original: "I'm currently baking cardamom buns—wish I could teleport one straight through the screen!",
+                        translation: null
+                    },
+                    {
+                        original: "Lagom is our Swedish art of 'just the right amount'—what brings balance to your week?",
+                        translation: null
+                    }
+                ]
+            },
+            {
+                id: "p5",
+                name: "Luca Moretti",
+                age: 30,
+                city: "Buenos Aires",
+                country: "Argentina",
+                region: "Americas",
+                timezone: "America/Argentina/Buenos_Aires",
+                mapCoords: { x: 256, y: 375 },
+                distanceKm: 8910,
+                goal: "Dating",
+                speaks: ["Spanish", "Italian", "English"],
+                learning: ["Portuguese"],
+                voicePitch: [200, 240, 225, 270, 235, 195],
+                voiceDuration: "0:09",
+                goldenHour: "7:00 PM Your Time ↔ 9:00 PM Buenos Aires",
+                interests: ["Culinary Arts", "Books", "Cinema", "Travel", "Indie Music"],
+                gradient: "from-orange-500 via-red-500 to-amber-700",
+                initials: "LM",
+                avatarSvg: `<svg viewBox="0 0 120 120" class="w-full h-full"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs><rect width="120" height="120" fill="url(#g5)"/><rect x="18" y="18" width="84" height="84" rx="24" fill="rgba(255,255,255,0.1)"/><circle cx="60" cy="50" r="20" fill="#FDE68A"/></svg>`,
+                bio: "Sound engineer & midnight bookstore wanderer in Palermo. Making handmade pasta from scratch is my love language.",
+                promptQ: "We'll get along if...",
+                promptA: "You love long dinner conversations that accidentally turn into stargazing on a rooftop.",
+                likesBack: true,
+                nativeGreeting: {
+                    original: "¡Qué alegría conectar! Saludos desde Buenos Aires—me encantó tu vibra apenas te vi en el radar.",
+                    translation: "What a joy to connect! Greetings from Buenos Aires—I loved your vibe as soon as I saw you on the radar."
+                },
+                twoTruths: {
+                    statements: [
+                        "I recorded ambient rain sounds on a tin roof for an indie film soundtrack.",
+                        "My grandmother taught me how to roll ravioli at age seven.",
+                        "I speak fluent Mandarin and lived in Beijing for four years."
+                    ],
+                    lieIndex: 2,
+                    revealNote: "¡Exacto! My Mandarin stops at ordering dumplings—Italian and Spanish are my native tongues!"
+                },
+                replies: [
+                    {
+                        original: "Sobremesa is the Spanish art of lingering at the table long after dinner ends. What topic could you talk about for hours?",
+                        translation: null
+                    },
+                    {
+                        original: "Si estuvieras aquí hoy, prepararía tagliatelle caseros con vinilos de fondo. What music sets your mood?",
+                        translation: "If you were here today, I'd make homemade tagliatelle with vinyl records playing. What music sets your mood?"
+                    },
+                    {
+                        original: "Tell me something small that made you smile this week!",
+                        translation: null
+                    }
+                ]
+            },
+            {
+                id: "p6",
+                name: "Tahlia Vance",
+                age: 25,
+                city: "Melbourne",
+                country: "Australia",
+                region: "Oceania",
+                timezone: "Australia/Melbourne",
+                mapCoords: { x: 685, y: 368 },
+                distanceKm: 16250,
+                goal: "Travel Buddy",
+                speaks: ["English"],
+                learning: ["French", "Indonesian"],
+                voicePitch: [320, 365, 345, 405, 370, 315],
+                voiceDuration: "0:07",
+                goldenHour: "6:30 PM Your Time ↔ 10:30 AM Melbourne",
+                interests: ["Coffee", "Surfing", "Photography", "Travel", "Hiking"],
+                gradient: "from-emerald-500 via-teal-600 to-cyan-700",
+                initials: "TV",
+                avatarSvg: `<svg viewBox="0 0 120 120" class="w-full h-full"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#0E7490"/></linearGradient></defs><rect width="120" height="120" fill="url(#g6)"/><circle cx="25" cy="85" r="38" fill="rgba(255,255,255,0.14)"/><circle cx="60" cy="50" r="20" fill="#A7F3D0"/></svg>`,
+                bio: "Botanical illustrator living in a sunlit Fitzroy loft. Chasing Great Ocean Road sunsets and Melbourne's best flat whites.",
+                promptQ: "Next stamp on my passport",
+                promptA: "Patagonia or the Scottish Highlands—anywhere with dramatic cliffs and cozy wooden cabins.",
+                likesBack: true,
+                nativeGreeting: {
+                    original: "G'day from Melbourne! Sending sunny Fitzroy laneway vibes straight across the ocean to you.",
+                    translation: null
+                },
+                twoTruths: {
+                    statements: [
+                        "I illustrated a field guide of 40 native Australian eucalyptus species.",
+                        "I accidentally surfed right next to a pod of dolphins at Bells Beach.",
+                        "I've climbed Mount Everest Base Camp twice."
+                    ],
+                    lieIndex: 2,
+                    revealNote: "You got it! I'm much more of an ocean-level cliff walker than a high-altitude mountaineer!"
+                },
+                replies: [
+                    {
+                        original: "Melbourne coffee culture is basically a religion here—how do you take yours?",
+                        translation: null
+                    },
+                    {
+                        original: "If you could teleport anywhere on Earth for 48 hours right now, where are we landing?",
+                        translation: null
+                    },
+                    {
+                        original: "I'm sketching native banksia flowers on my balcony right now—what's outside your window?",
+                        translation: null
+                    }
+                ]
+            },
+            {
+                id: "p7",
+                name: "Rohan Kapoor",
+                age: 28,
+                city: "Bengaluru",
+                country: "India",
+                region: "Asia",
+                timezone: "Asia/Kolkata",
+                mapCoords: { x: 565, y: 215 },
+                distanceKm: 13380,
+                goal: "Deep Friendship",
+                speaks: ["Hindi", "English", "Kannada"],
+                learning: ["German"],
+                voicePitch: [215, 255, 235, 285, 250, 210],
+                voiceDuration: "0:08",
+                goldenHour: "10:30 AM Your Time ↔ 9:00 PM Bengaluru",
+                interests: ["Coding", "Sci-Fi", "Culinary Arts", "Photography", "Travel"],
+                gradient: "from-indigo-600 via-blue-600 to-amber-500",
+                initials: "RK",
+                avatarSvg: `<svg viewBox="0 0 120 120" class="w-full h-full"><defs><linearGradient id="g7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs><rect width="120" height="120" fill="url(#g7)"/><circle cx="60" cy="60" r="44" stroke="rgba(255,255,255,0.2)" stroke-width="6" fill="none"/><circle cx="60" cy="50" r="20" fill="#FDE68A"/></svg>`,
+                bio: "AI researcher by day, street-food chronicler by night. Convinced that filter kaapi and monsoon rain are peak serenity.",
+                promptQ: "A hill I'll happily die on",
+                promptA: "Sci-fi stories are the most accurate mirrors of human empathy we've ever invented.",
+                likesBack: true,
+                nativeGreeting: {
+                    original: "नमस्ते Bengaluru से! आपकी प्रोफ़ाइल देखकर बहुत अच्छा लगा—let's swap stories across time zones!",
+                    translation: "Namaste from Bengaluru! It felt great seeing your profile—let's swap stories across time zones!"
+                },
+                twoTruths: {
+                    statements: [
+                        "I mapped 45 secret midnight dosa stalls across Bengaluru on a custom web map.",
+                        "I once debugged a production server during a Himalayan trek at 3,800m.",
+                        "I played professional cricket for Karnataka's under-19 squad."
+                    ],
+                    lieIndex: 2,
+                    revealNote: "Haha well played! My cricket career ended in backyard gully matches—the midnight dosa map is very real though!"
+                },
+                replies: [
+                    {
+                        original: "बारिश और फ़िल्टर कॉफ़ी का मज़ा ही अलग है। What keeps you inspired lately?",
+                        translation: "Monsoon rain and filter coffee have a magic all their own. What keeps you inspired lately?"
+                    },
+                    {
+                        original: "Have you watched or read any mind-bending sci-fi recently?",
+                        translation: null
+                    },
+                    {
+                        original: "Whenever you visit India, I'll take you on a proper sunrise filter-kaapi and masala dosa trail!",
+                        translation: null
+                    }
+                ]
+            },
+            {
+                id: "p8",
+                name: "Freya Solberg",
+                age: 27,
+                city: "Reykjavík",
+                country: "Iceland",
+                region: "Europe",
+                timezone: "Atlantic/Reykjavik",
+                mapCoords: { x: 312, y: 68 },
+                distanceKm: 4190,
+                goal: "Cultural Exchange",
+                speaks: ["Icelandic", "English", "Norwegian"],
+                learning: ["Spanish"],
+                voicePitch: [340, 395, 360, 430, 385, 335],
+                voiceDuration: "0:09",
+                goldenHour: "5:00 PM Your Time ↔ 9:00 PM Reykjavík",
+                interests: ["Hiking", "Indie Music", "Photography", "Books", "Cinema"],
+                gradient: "from-cyan-600 via-slate-700 to-teal-500",
+                initials: "FS",
+                avatarSvg: `<svg viewBox="0 0 120 120" class="w-full h-full"><defs><linearGradient id="g8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0891B2"/><stop offset="100%" stop-color="#14B8A6"/></linearGradient></defs><rect width="120" height="120" fill="url(#g8)"/><path d="M0 90 L 40 45 L 75 80 L 105 35 L 120 90 Z" fill="rgba(255,255,255,0.16)"/><circle cx="60" cy="48" r="19" fill="#CCFBF1"/></svg>`,
+                bio: "Composer recording ambient glacier acoustics. Happiest soaking in hidden geothermal springs after a snowy ridge hike.",
+                promptQ: "My favorite sound in the world",
+                promptA: "Fresh snow crunching underfoot at twilight when the sky turns deep violet.",
+                likesBack: true,
+                nativeGreeting: {
+                    original: "Halló frá Reykjavík! Himinninn er fullur af norðurljósum í kvöld—great time to connect.",
+                    translation: "Hello from Reykjavík! The sky is full of northern lights tonight—great time to connect."
+                },
+                twoTruths: {
+                    statements: [
+                        "I lowered a hydrophone into a glacial lagoon to sample cracking ice for a song.",
+                        "I've soaked in over 30 natural geothermal hot pots across Iceland.",
+                        "I have a pet puffin that lives in my studio."
+                    ],
+                    lieIndex: 2,
+                    revealNote: "Haha caught me! Puffins belong on the sea cliffs—though they do visit right outside town every summer!"
+                },
+                replies: [
+                    {
+                        original: "Þetta reddast is our Icelandic motto—it means 'it will all work out in the end.' What does a classic weekend look like where you live?",
+                        translation: null
+                    },
+                    {
+                        original: "If you ever make it up to Iceland, I'll show you the hot springs tourists never find!",
+                        translation: null
+                    },
+                    {
+                        original: "What's a sound or song that instantly transports you to another place?",
+                        translation: null
+                    }
+                ]
+            }
+        ];
+
+        function renderOnboardingWaveform(active) {
+            const container = document.getElementById("onboarding-waveform");
+            if (!container) return;
+            const heights = [45, 80, 60, 95, 50, 85, 70, 40, 90, 65, 55, 75];
+            container.className = `flex items-center gap-1 h-7 px-3 rounded-xl bg-white/80 border border-stone-200/70 ${active ? 'wave-playing' : ''}`;
+            container.innerHTML = heights.map((h, i) => `
+                <span class="wave-bar w-1 rounded-full ${state.user.hasVoiceIntro || active ? 'bg-terracotta-500' : 'bg-stone-300'}"
+                    style="height: ${h}%; animation-delay: ${(i * 0.08).toFixed(2)}s"></span>
+            `).join("");
+        }
+
+        async function toggleVoiceRecording() {
+            const btn = document.getElementById("record-voice-btn");
+            const icon = document.getElementById("record-voice-icon");
+            const badge = document.getElementById("voice-status-badge");
+            const helper = document.getElementById("voice-helper-text");
+            const playBtn = document.getElementById("play-user-voice-btn");
+
+            if (state.isRecording) {
+                finishVoiceRecording(true);
+                return;
+            }
+
+            state.isRecording = true;
+            btn.classList.add("animate-pulse", "bg-rose-600");
+            icon.setAttribute("data-lucide", "square");
+            badge.textContent = "Recording...";
+            badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold";
+            helper.textContent = "Speak your 10-second greeting now (tap square to finish)...";
+            renderOnboardingWaveform(true);
+            lucide.createIcons();
+
+            try {
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    const chunks = [];
+                    const recorder = new MediaRecorder(stream);
+                    state.mediaRecorder = recorder;
+
+                    recorder.ondataavailable = e => chunks.push(e.data);
+                    recorder.onstop = () => {
+                        const blob = new Blob(chunks, { type: "audio/webm" });
+                        state.user.voiceBlobUrl = URL.createObjectURL(blob);
+                        stream.getTracks().forEach(t => t.stop());
+                    };
+                    recorder.start();
+                }
+            } catch (err) {
+                // Graceful fallback for iframe/sandboxed environments without mic hardware
+                state.user.voiceBlobUrl = null;
+            }
+
+            state.recordingTimeout = setTimeout(() => {
+                if (state.isRecording) finishVoiceRecording(true);
+            }, 6000);
+        }
+
+        function finishVoiceRecording(success) {
+            clearTimeout(state.recordingTimeout);
+            state.isRecording = false;
+            if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+                try { state.mediaRecorder.stop(); } catch (_) {}
+            }
+
+            const btn = document.getElementById("record-voice-btn");
+            const icon = document.getElementById("record-voice-icon");
+            const badge = document.getElementById("voice-status-badge");
+            const helper = document.getElementById("voice-helper-text");
+            const playBtn = document.getElementById("play-user-voice-btn");
+
+            btn.classList.remove("animate-pulse", "bg-rose-600");
+            icon.setAttribute("data-lucide", "mic");
+
+            if (success) {
+                state.user.hasVoiceIntro = true;
+                badge.textContent = state.user.voiceBlobUrl ? "Mic Captured ✓" : "Acoustic Ready ✓";
+                badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold";
+                helper.textContent = state.user.voiceBlobUrl
+                    ? "Your live voice greeting is attached to your passport!"
+                    : "Synthesized warm voice-signature attached to your passport!";
+                playBtn.classList.remove("hidden");
+                showToast("Voice Passport saved!", "emerald");
+            }
+
+            renderOnboardingWaveform(false);
+            lucide.createIcons();
+        }
+
+        function playUserVoicePreview() {
+            if (state.user.voiceBlobUrl) {
+                const audio = new Audio(state.user.voiceBlobUrl);
+                renderOnboardingWaveform(true);
+                audio.onended = () => renderOnboardingWaveform(false);
+                audio.play().catch(() => synthesizeVoiceCadence([260, 310, 290, 340, 300], () => renderOnboardingWaveform(false)));
+            } else {
+                renderOnboardingWaveform(true);
+                synthesizeVoiceCadence([260, 310, 290, 340, 300], () => renderOnboardingWaveform(false));
+            }
+        }
+
+        function renderOnboardingSelectors() {
+            const goalContainer = document.getElementById("goal-selector");
+            goalContainer.innerHTML = CONNECTION_GOALS.map(g => {
+                const active = state.user.goal === g.id;
+                return `
+                    <button type="button" onclick="selectOnboardingGoal('${g.id}')"
+                        class="p-2.5 rounded-2xl border text-left transition flex items-center gap-2 cursor-pointer ${
+                            active
+                            ? 'bg-sand-900 text-white border-sand-900 shadow-sm'
+                            : 'bg-white/80 text-stone-700 border-stone-200/80 hover:border-terracotta-400'
+                        }">
+                        <i data-lucide="${g.icon}" class="w-4 h-4 ${active ? 'text-terracotta-400' : 'text-stone-400'} shrink-0"></i>
+                        <span class="text-xs font-semibold leading-tight">${g.label}</span>
+                    </button>
+                `;
+            }).join("");
+
+            const interestContainer = document.getElementById("interest-selector");
+            interestContainer.innerHTML = ALL_INTERESTS.map(tag => {
+                const selected = state.user.interests.includes(tag);
+                return `
+                    <button type="button" onclick="toggleOnboardingInterest('${tag}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                            selected
+                            ? 'bg-terracotta-500 text-white shadow-sm shadow-terracotta-500/20'
+                            : 'bg-white/85 text-stone-600 border border-stone-200/80 hover:border-terracotta-400'
+                        }">
+                        ${selected ? '✓ ' : '+ '}${tag}
+                    </button>
+                `;
+            }).join("");
+
+            document.getElementById("interest-counter").textContent = `${state.user.interests.length} / 5 selected`;
+            lucide.createIcons();
+        }
+
+        function selectOnboardingGoal(goalId) {
+            state.user.goal = goalId;
+            renderOnboardingSelectors();
+        }
+
+        function toggleOnboardingInterest(tag) {
+            const idx = state.user.interests.indexOf(tag);
+            if (idx > -1) {
+                state.user.interests.splice(idx, 1);
+            } else {
+                if (state.user.interests.length >= 5) {
+                    showToast("You can highlight up to 5 passions on your passport.", "amber");
+                    return;
+                }
+                state.user.interests.push(tag);
+            }
+            renderOnboardingSelectors();
+        }
+
+        document.getElementById("onboarding-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (state.user.interests.length < 3) {
+                showToast("Please select at least 3 passions.", "amber");
+                return;
+            }
+            state.user.name = document.getElementById("user-name").value.trim() || "Explorer";
+            state.user.age = parseInt(document.getElementById("user-age").value, 10) || 26;
+            state.user.location = document.getElementById("user-location").value.trim() || "Earth";
+            state.user.speaks = document.getElementById("user-speaks").value.trim() || "English";
+            state.user.learning = document.getElementById("user-learning").value.trim() || "Spanish";
+            state.user.bio = document.getElementById("user-bio").value.trim();
+
+            // Update UI User Summary
+            state.onboarded = true;
+            syncUserHeaderUI();
+            saveStateToStorage();
+            broadcastPeerPresence();
+
+            // Transition to Main App
+            document.getElementById("onboarding-screen").classList.add("hidden");
+            document.getElementById("app-shell").classList.remove("hidden");
+
+            renderFilterControls();
+            renderDiscoveryCard();
+            renderWorldMap();
+            updateMatchBadge();
+            showToast(`Welcome aboard, ${state.user.name}! Radar & Map saved.`, "emerald");
+        });
+
+        function editPassport() {
+            document.getElementById("app-shell").classList.add("hidden");
+            document.getElementById("onboarding-screen").classList.remove("hidden");
+        }
+
+        // --- 4. Compatibility & Timezone Engine ---
+        function calculateCompatibility(profile) {
+            const shared = profile.interests.filter(i => state.user.interests.includes(i));
+            const interestScore = (shared.length / Math.max(state.user.interests.length, 1)) * 28;
+            const goalBonus = profile.goal === state.user.goal ? 8 : 3;
+            const raw = Math.min(99, Math.round(64 + interestScore + goalBonus));
+            return raw;
+        }
+
+        function getLocalTime(timeZone) {
+            try {
+                return new Intl.DateTimeFormat([], {
+                    timeZone,
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }).format(new Date());
+            } catch (_) {
+                return "Local Time";
+            }
+        }
+
+        function getFilteredProfiles() {
+            const combined = [...Array.from(livePeerProfiles.values()), ...GLOBAL_PROFILES];
+            return combined
+                .filter(p => !state.swipedIds.has(p.id))
+                .filter(p => state.selectedRegion === "All Regions" || p.region === state.selectedRegion)
+                .filter(p => state.selectedIntent === "All Goals" || p.goal === state.selectedIntent)
+                .map(p => ({ ...p, compatibility: calculateCompatibility(p) }))
+                .sort((a, b) => (b.isLivePeer ? 1 : 0) - (a.isLivePeer ? 1 : 0) || b.compatibility - a.compatibility);
+        }
+
+        // --- 5. Radar Filter Controls ---
+        function renderFilterControls() {
+            const regionContainer = document.getElementById("region-filters");
+            regionContainer.innerHTML = REGIONS.map(r => {
+                const active = state.selectedRegion === r;
+                return `
+                    <button onclick="setRegionFilter('${r}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                            active
+                            ? 'bg-sand-900 text-white shadow-sm'
+                            : 'bg-sand-100/90 text-stone-600 hover:bg-sand-200'
+                        }">${r}</button>
+                `;
+            }).join("");
+
+            const intents = ["All Goals", ...CONNECTION_GOALS.map(g => g.id)];
+            const intentContainer = document.getElementById("intent-filters");
+            intentContainer.innerHTML = intents.map(intent => {
+                const active = state.selectedIntent === intent;
+                return `
+                    <button onclick="setIntentFilter('${intent}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                            active
+                            ? 'bg-terracotta-500 text-white shadow-sm'
+                            : 'bg-sand-100/90 text-stone-600 hover:bg-sand-200'
+                        }">${intent}</button>
+                `;
+            }).join("");
+        }
+
+        function setRegionFilter(region) {
+            state.selectedRegion = region;
+            document.getElementById("radar-status-text").textContent = `Scanning: ${region}`;
+            renderFilterControls();
+            renderDiscoveryCard();
+            renderWorldMap();
+        }
+
+        function setIntentFilter(intent) {
+            state.selectedIntent = intent;
+            renderFilterControls();
+            renderDiscoveryCard();
+            renderWorldMap();
+        }
+
+        function resetDeck() {
+            state.swipedIds.clear();
+            saveStateToStorage();
+            renderDiscoveryCard();
+            renderWorldMap();
+            showToast("Global radar refreshed — all signals restored.", "emerald");
+        }
+
+        // --- 5B. Discovery Mode Switcher & Interactive World Map ---
+        function setDiscoveryMode(mode) {
+            state.discoveryMode = mode;
+            const deckWrapper = document.getElementById("deck-mode-wrapper");
+            const mapWrapper = document.getElementById("map-mode-wrapper");
+            const deckBtn = document.getElementById("mode-deck-btn");
+            const mapBtn = document.getElementById("mode-map-btn");
+
+            if (mode === "deck") {
+                deckWrapper.classList.remove("hidden");
+                mapWrapper.classList.add("hidden");
+                deckBtn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-sand-900 text-white shadow-sm transition cursor-pointer";
+                mapBtn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-stone-600 hover:text-sand-900 transition cursor-pointer";
+            } else {
+                deckWrapper.classList.add("hidden");
+                mapWrapper.classList.remove("hidden");
+                mapBtn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-sand-900 text-white shadow-sm transition cursor-pointer";
+                deckBtn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-stone-600 hover:text-sand-900 transition cursor-pointer";
+                renderWorldMap();
+            }
+            lucide.createIcons();
+        }
+
+        function renderWorldMap() {
+            const profiles = getFilteredProfiles();
+            const pinsLayer = document.getElementById("map-pins-layer");
+            const arcsLayer = document.getElementById("map-arcs-layer");
+            const countPill = document.getElementById("map-active-count");
+            if (!pinsLayer || !arcsLayer) return;
+
+            countPill.textContent = `${profiles.length} Beacon${profiles.length === 1 ? '' : 's'}`;
+
+            // User home anchor (approximate Toronto / North America hub)
+            const homeHub = { x: 205, y: 142 };
+
+            if (profiles.length > 0 && !profiles.some(p => p.id === state.selectedMapProfileId)) {
+                state.selectedMapProfileId = profiles[0].id;
+            }
+
+            // Draw subtle flight arcs from home hub to active pins
+            arcsLayer.innerHTML = profiles.map(p => {
+                const isSelected = p.id === state.selectedMapProfileId;
+                const midX = (homeHub.x + p.mapCoords.x) / 2;
+                const midY = Math.min(homeHub.y, p.mapCoords.y) - 45;
+                return `
+                    <path d="M ${homeHub.x} ${homeHub.y} Q ${midX} ${midY} ${p.mapCoords.x} ${p.mapCoords.y}"
+                        fill="none"
+                        stroke="${isSelected ? '#E87A5D' : 'rgba(255,255,255,0.14)'}"
+                        stroke-width="${isSelected ? '2' : '1'}"
+                        stroke-dasharray="${isSelected ? 'none' : '3 3'}" />
+                `;
+            }).join("");
+
+            // Home Hub Marker
+            let pinsHtml = `
+                <g transform="translate(${homeHub.x}, ${homeHub.y})">
+                    <circle r="5" fill="#34D399" stroke="#171412" stroke-width="1.5"/>
+                    <text y="-10" text-anchor="middle" fill="#A7F3D0" font-size="10" font-weight="700">YOU</text>
+                </g>
+            `;
+
+            // Global Match Pins
+            pinsHtml += profiles.map(p => {
+                const isSelected = p.id === state.selectedMapProfileId;
+                return `
+                    <g transform="translate(${p.mapCoords.x}, ${p.mapCoords.y})"
+                        class="cursor-pointer"
+                        onclick="selectMapPin('${p.id}')"
+                        onmouseenter="showMapTooltip(event, '${p.id}')"
+                        onmouseleave="hideMapTooltip()">
+                        <circle r="${isSelected ? 14 : 10}" fill="${isSelected ? 'rgba(232,122,93,0.35)' : 'rgba(251,191,36,0.25)'}" class="map-pin-ring"/>
+                        <circle r="${isSelected ? 7.5 : 5.5}" fill="${isSelected ? '#E87A5D' : '#FBBF24'}" stroke="#171412" stroke-width="1.8"/>
+                        <text y="19" text-anchor="middle" fill="${isSelected ? '#FDE68A' : 'rgba(255,255,255,0.75)'}" font-size="10" font-weight="${isSelected ? '700' : '500'}">${p.city}</text>
+                    </g>
+                `;
+            }).join("");
+
+            pinsLayer.innerHTML = pinsHtml;
+            updateMapSelectedDrawer(profiles);
+        }
+
+        function showMapTooltip(evt, profileId) {
+            const allProfiles = [...Array.from(livePeerProfiles.values()), ...GLOBAL_PROFILES];
+            const p = allProfiles.find(item => item.id === profileId);
+            const tt = document.getElementById("map-hover-tooltip");
+            if (!p || !tt) return;
+
+            const compat = calculateCompatibility(p);
+            document.getElementById("map-tt-name").textContent = `${p.name}, ${p.age}`;
+            document.getElementById("map-tt-meta").textContent = `${p.city}, ${p.country} · ${compat}% Match`;
+
+            const containerRect = evt.currentTarget.ownerSVGElement.parentElement.getBoundingClientRect();
+            const relX = Math.min(Math.max(evt.clientX - containerRect.left + 12, 10), containerRect.width - 170);
+            const relY = Math.min(Math.max(evt.clientY - containerRect.top - 48, 10), containerRect.height - 60);
+
+            tt.style.left = `${relX}px`;
+            tt.style.top = `${relY}px`;
+            tt.classList.remove("hidden");
+        }
+
+        function hideMapTooltip() {
+            const tt = document.getElementById("map-hover-tooltip");
+            if (tt) tt.classList.add("hidden");
+        }
+
+        function selectMapPin(profileId) {
+            state.selectedMapProfileId = profileId;
+            renderWorldMap();
+        }
+
+        function updateMapSelectedDrawer(profiles) {
+            const drawer = document.getElementById("map-selected-drawer");
+            const p = profiles.find(item => item.id === state.selectedMapProfileId) || profiles[0];
+            if (!p) {
+                drawer.innerHTML = `<p class="text-xs text-stone-500">No active beacons in this filter. Try selecting "All Regions" or resetting the radar.</p>`;
+                return;
+            }
+            const compat = calculateCompatibility(p);
+            const avatar = document.getElementById("map-sel-avatar");
+            avatar.textContent = p.initials;
+            avatar.className = `w-12 h-12 rounded-2xl bg-gradient-to-br ${p.gradient} text-white font-serif text-xl flex items-center justify-center shrink-0 shadow-sm`;
+            document.getElementById("map-sel-name").textContent = `${p.name}, ${p.age}`;
+            document.getElementById("map-sel-compat").textContent = `${compat}% Match`;
+            document.getElementById("map-sel-loc").textContent = `${p.city}, ${p.country} · Local Time ${getLocalTime(p.timezone)} · Speaks ${p.speaks.join(", ")}`;
+            document.getElementById("map-sel-bio").textContent = p.bio;
+        }
+
+        function inspectMapProfileFull() {
+            const allProfiles = [...Array.from(livePeerProfiles.values()), ...GLOBAL_PROFILES];
+            const p = allProfiles.find(item => item.id === state.selectedMapProfileId);
+            if (p) openPassportForProfile(p);
+        }
+
+        function connectFromMap() {
+            const allProfiles = [...Array.from(livePeerProfiles.values()), ...GLOBAL_PROFILES];
+            const p = allProfiles.find(item => item.id === state.selectedMapProfileId);
+            if (!p) return;
+            const enriched = { ...p, compatibility: calculateCompatibility(p) };
+            state.swipedIds.add(p.id);
+            saveStateToStorage();
+            renderDiscoveryCard();
+            renderWorldMap();
+            createGlobalMatch(enriched, false);
+        }
+
+        // --- 6. Discovery Deck Rendering & Swipe Mechanics ---
+        function renderDiscoveryCard() {
+            const stage = document.getElementById("card-stage");
+            const controls = document.getElementById("action-controls");
+            const deck = getFilteredProfiles();
+
+            document.getElementById("deck-counter-pill").textContent = `${deck.length} signal${deck.length === 1 ? '' : 's'}`;
+
+            if (deck.length === 0) {
+                controls.classList.add("opacity-40", "pointer-events-none");
+                stage.innerHTML = `
+                    <div class="glass-panel w-full h-full rounded-3xl p-8 flex flex-col items-center justify-center text-center animate-pop-in">
+                        <div class="w-16 h-16 rounded-3xl bg-sand-100 flex items-center justify-center text-terracotta-500 mb-4">
+                            <i data-lucide="radar" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="font-serif text-3xl text-sand-900">You’ve scanned this horizon</h3>
+                        <p class="text-sm text-stone-500 max-w-xs mt-2">No more profiles match your current region or intent filter. Reset the radar or widen your filters.</p>
+                        <button onclick="resetDeck()" class="mt-6 px-6 py-3 rounded-2xl bg-sand-900 hover:bg-terracotta-600 text-white text-xs font-semibold shadow-md transition cursor-pointer">
+                            Refresh Global Radar
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            controls.classList.remove("opacity-40", "pointer-events-none");
+            const topProfile = deck[0];
+            const nextProfile = deck[1];
+            const sharedInterests = topProfile.interests.filter(i => state.user.interests.includes(i));
+            const localTime = getLocalTime(topProfile.timezone);
+            const waveHeights = [40, 75, 55, 95, 65, 85, 50, 90, 60, 75, 45, 80, 65, 50];
+
+            stage.innerHTML = `
+                ${nextProfile ? `
+                    <div class="absolute inset-0 scale-[0.95] translate-y-3 opacity-60 rounded-3xl bg-white border border-stone-200/80 shadow-md pointer-events-none"></div>
+                ` : ''}
+
+                <article id="active-profile-card"
+                    class="swipe-card relative w-full h-full rounded-3xl bg-white border border-stone-200/80 shadow-xl shadow-stone-900/10 overflow-hidden flex flex-col cursor-grab active:cursor-grabbing">
+                    
+                    <!-- Swipe Visual Stamps -->
+                    <div id="stamp-like" class="opacity-0 pointer-events-none absolute top-7 left-6 z-30 border-4 border-emerald-400 text-emerald-400 font-extrabold text-2xl px-4 py-1 rounded-2xl -rotate-12 tracking-widest uppercase bg-sand-900/40 backdrop-blur-xs">
+                        CONNECT
+                    </div>
+                    <div id="stamp-pass" class="opacity-0 pointer-events-none absolute top-7 right-6 z-30 border-4 border-rose-400 text-rose-400 font-extrabold text-2xl px-4 py-1 rounded-2xl rotate-12 tracking-widest uppercase bg-sand-900/40 backdrop-blur-xs">
+                        PASS
+                    </div>
+
+                    <!-- Top Hero Banner -->
+                    <div class="relative h-56 sm:h-60 bg-gradient-to-br ${topProfile.gradient} p-5 flex flex-col justify-between text-white shrink-0">
+                        <div class="absolute inset-0 opacity-35 pointer-events-none">${topProfile.avatarSvg}</div>
+
+                        <!-- Top Badges Row -->
+                        <div class="relative z-10 flex items-center justify-between gap-2">
+                            <span class="glass-dark px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                ${topProfile.city}, ${topProfile.country}
+                            </span>
+                            <span class="px-3 py-1 rounded-full bg-white text-sand-900 text-xs font-extrabold shadow-sm">
+                                ${topProfile.compatibility}% Match
+                            </span>
+                        </div>
+
+                        <!-- Bottom Name & Local Clock Row -->
+                        <div class="relative z-10 flex items-end justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="font-serif text-3xl sm:text-4xl leading-none">${topProfile.name}, ${topProfile.age}</h2>
+                                    <i data-lucide="badge-check" class="w-5 h-5 text-amber-300 shrink-0"></i>
+                                </div>
+                                <p class="text-xs text-white/90 mt-1.5 flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${localTime} local</span>
+                                    <span>•</span>
+                                    <span>${topProfile.distanceKm.toLocaleString()} km away</span>
+                                </p>
+                            </div>
+                            <span class="glass-dark px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0">
+                                ${topProfile.goal}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Card Body Details -->
+                    <div class="flex-1 p-5 flex flex-col justify-between overflow-y-auto space-y-3">
+                        <div class="space-y-2.5">
+                            <!-- Languages & Voice Snippet Bar -->
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-sand-50 border border-stone-200/80">
+                                <div class="min-w-0">
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Languages</p>
+                                    <p class="text-xs font-semibold text-sand-900 truncate">
+                                        Speaks ${topProfile.speaks.join(", ")} · <span class="text-terracotta-600">Learning ${topProfile.learning.join(", ")}</span>
+                                    </p>
+                                </div>
+                                <button type="button" id="card-voice-btn-${topProfile.id}" onclick="playProfileVoice('${topProfile.id}')"
+                                    class="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sand-900 hover:bg-terracotta-600 text-white text-xs font-semibold transition cursor-pointer active:scale-95">
+                                    <i data-lucide="volume-2" class="w-3.5 h-3.5 text-amber-300"></i>
+                                    <div id="card-wave-${topProfile.id}" class="flex items-center gap-0.5 h-3.5">
+                                        ${waveHeights.map((h, i) => `<span class="wave-bar w-0.5 bg-amber-200 rounded-full" style="height:${h}%; animation-delay:${(i * 0.07).toFixed(2)}s"></span>`).join("")}
+                                    </div>
+                                    <span class="text-[10px] text-stone-300">${topProfile.voiceDuration}</span>
+                                </button>
+                            </div>
+
+                            <p class="text-sm text-stone-700 leading-relaxed">${topProfile.bio}</p>
+
+                            <!-- Cultural Prompt Box -->
+                            <div class="p-3 rounded-2xl bg-sand-100/90 border border-sand-200/70">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-terracotta-600 mb-0.5">${topProfile.promptQ}</p>
+                                <p class="text-xs sm:text-sm font-medium text-sand-900 italic">“${topProfile.promptA}”</p>
+                            </div>
+                        </div>
+
+                        <!-- Interests Chips -->
+                        <div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${topProfile.interests.map(tag => {
+                                    const isShared = sharedInterests.includes(tag);
+                                    return `
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                            isShared
+                                            ? 'bg-terracotta-500/15 text-terracotta-600 border border-terracotta-400/30'
+                                            : 'bg-stone-100 text-stone-600'
+                                        }">
+                                            ${isShared ? '★ ' : ''}${tag}
+                                        </span>
+                                    `;
+                                }).join("")}
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `;
+
+            lucide.createIcons();
+            attachCardDragListeners();
+        }
+
+        function playProfileVoice(profileId) {
+            const allProfiles = [...Array.from(livePeerProfiles.values()), ...GLOBAL_PROFILES];
+            const profile = allProfiles.find(p => p.id === profileId);
+            if (!profile) return;
+            const waveEl = document.getElementById(`card-wave-${profileId}`);
+            if (waveEl) waveEl.classList.add("wave-playing");
+            showToast(`Playing ${profile.name.split(" ")[0]}'s voice intro from ${profile.city}...`, "emerald");
+            synthesizeVoiceCadence(profile.voicePitch, () => {
+                if (waveEl) waveEl.classList.remove("wave-playing");
+            });
+        }
+
+        function synthesizeVoiceCadence(notes, onComplete) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.28);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.28);
+                    gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.28 + 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.28 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.28);
+                    osc.stop(now + idx * 0.28 + 0.26);
+                });
+                setTimeout(() => {
+                    ctx.close().catch(() => {});
+                    if (onComplete) onComplete();
+                }, notes.length * 280 + 100);
+            } catch (_) {
+                setTimeout(() => { if (onComplete) onComplete(); }, 1600);
+            }
+        }
+
+        // Touch & Mouse Drag-to-Swipe Support
+        function attachCardDragListeners() {
+            const card = document.getElementById("active-profile-card");
+            if (!card) return;
+
+            let startX = 0;
+            let currentX = 0;
+            let isDragging = false;
+
+            const stampLike = document.getElementById("stamp-like");
+            const stampPass = document.getElementById("stamp-pass");
+
+            const onStart = (clientX) => {
+                isDragging = true;
+                startX = clientX;
+                card.style.transition = "none";
+            };
+
+            const onMove = (clientX) => {
+                if (!isDragging) return;
+                currentX = clientX - startX;
+                const rotate = currentX * 0.045;
+                card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+
+                const opacity = Math.min(Math.abs(currentX) / 100, 1);
+                if (currentX > 20) {
+                    stampLike.style.opacity = opacity;
+                    stampPass.style.opacity = 0;
+                } else if (currentX < -20) {
+                    stampPass.style.opacity = opacity;
+                    stampLike.style.opacity = 0;
+                } else {
+                    stampLike.style.opacity = 0;
+                    stampPass.style.opacity = 0;
+                }
+            };
+
+            const onEnd = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                card.style.transition = "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease";
+
+                if (currentX > 105) {
+                    handleDecision("like");
+                } else if (currentX < -105) {
+                    handleDecision("pass");
+                } else {
+                    card.style.transform = "translateX(0px) rotate(0deg)";
+                    stampLike.style.opacity = 0;
+                    stampPass.style.opacity = 0;
+                }
+                currentX = 0;
+            };
+
+            card.addEventListener("mousedown", e => {
+                if (e.target.closest("button")) return;
+                onStart(e.clientX);
+            });
+            window.addEventListener("mousemove", e => onMove(e.clientX));
+            window.addEventListener("mouseup", onEnd);
+
+            card.addEventListener("touchstart", e => {
+                if (e.target.closest("button")) return;
+                onStart(e.touches[0].clientX);
+            }, { passive: true });
+            card.addEventListener("touchmove", e => onMove(e.touches[0].clientX), { passive: true });
+            card.addEventListener("touchend", onEnd);
+        }
+
+        // Keyboard shortcuts on Discover tab
+        document.addEventListener("keydown", (e) => {
+            const discoverVisible = !document.getElementById("view-discover").classList.contains("hidden");
+            const appVisible = !document.getElementById("app-shell").classList.contains("hidden");
+            const modalClosed = document.getElementById("match-modal").classList.contains("hidden") &&
+                                document.getElementById("passport-modal").classList.contains("hidden");
+
+            if (!appVisible || !discoverVisible || !modalClosed || state.discoveryMode !== "deck") return;
+            if (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA") return;
+
+            if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                handleDecision("pass");
+            } else if (e.key === "ArrowRight") {
+                e.preventDefault();
+                handleDecision("like");
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                handleDecision("super");
+            }
+        });
+
+        // --- 7. Decision & Global Match Celebration Logic ---
+        function handleDecision(type) {
+            const deck = getFilteredProfiles();
+            if (deck.length === 0) return;
+
+            const target = deck[0];
+            const card = document.getElementById("active-profile-card");
+
+            if (card) {
+                card.style.transition = "transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease";
+                if (type === "pass") {
+                    card.style.transform = "translateX(-130%) rotate(-18deg)";
+                    card.style.opacity = "0";
+                } else if (type === "super") {
+                    card.style.transform = "translateY(-120%) scale(1.04)";
+                    card.style.opacity = "0";
+                } else {
+                    card.style.transform = "translateX(130%) rotate(18deg)";
+                    card.style.opacity = "0";
+                }
+            }
+
+            setTimeout(() => {
+                state.swipedIds.add(target.id);
+                saveStateToStorage();
+                renderDiscoveryCard();
+                renderWorldMap();
+
+                if (type === "like" || type === "super") {
+                    if (target.likesBack || type === "super") {
+                        createGlobalMatch(target, type === "super");
+                    } else {
+                        showToast(`Connection signal sent to ${target.name}.`, "emerald");
+                    }
+                }
+            }, 240);
+        }
+
+        function createGlobalMatch(profile, isSuper, fromRemotePeer = false) {
+            // Avoid duplicates
+            if (state.matches.some(m => m.profile.id === profile.id)) return;
+
+            const matchObj = {
+                profile,
+                compatibility: profile.compatibility,
+                isSuper,
+                matchedAt: "Just now",
+                replyIndex: 0,
+                unread: 1,
+                gamePlayed: false,
+                messages: [
+                    {
+                        id: "m-" + Date.now(),
+                        sender: "them",
+                        type: "text",
+                        text: profile.nativeGreeting.original,
+                        translation: profile.nativeGreeting.translation,
+                        translatedVisible: false,
+                        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    }
+                ]
+            };
+
+            state.matches.unshift(matchObj);
+            saveStateToStorage();
+            updateMatchBadge();
+            renderMatchesList();
+            openMatchModal(profile, isSuper);
+
+            // If this is a live peer in another tab, notify them immediately
+            if (profile.isLivePeer && !fromRemotePeer && peerChannel) {
+                peerChannel.postMessage({
+                    type: "PEER_CONNECT",
+                    senderTabId: TAB_SESSION_ID,
+                    targetTabId: profile.peerTabId,
+                    profile: buildCurrentTabPeerProfile()
+                });
+            }
+        }
+
+        function openMatchModal(profile, isSuper) {
+            state.latestMatchModalProfile = profile;
+            document.getElementById("match-modal-subtitle").textContent = isSuper
+                ? `Your Super Connect bridged ${profile.distanceKm.toLocaleString()} km to ${profile.city}!`
+                : `You and ${profile.name} connected across ${profile.distanceKm.toLocaleString()} km.`;
+
+            const partnerAvatar = document.getElementById("match-partner-avatar");
+            partnerAvatar.textContent = profile.initials;
+            partnerAvatar.className = `w-20 h-20 rounded-full text-white border-4 border-white shadow-xl flex items-center justify-center font-serif text-3xl -ml-3 z-10 bg-gradient-to-br ${profile.gradient}`;
+
+            const shared = profile.interests.filter(i => state.user.interests.includes(i));
+            document.getElementById("match-shared-tags").innerHTML = shared.map(tag =>
+                `<span class="px-3 py-1 rounded-full bg-terracotta-500/15 text-terracotta-600 text-xs font-bold">★ ${tag}</span>`
+            ).join("");
+
+            document.getElementById("quick-icebreaker-input").value = "";
+            document.getElementById("match-modal").classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closeMatchModal() {
+            document.getElementById("match-modal").classList.add("hidden");
+            state.latestMatchModalProfile = null;
+        }
+
+        function sendQuickIcebreaker() {
+            const input = document.getElementById("quick-icebreaker-input");
+            const text = input.value.trim() || `Hey ${state.latestMatchModalProfile?.name.split(" ")[0]}! Excited to connect from ${state.user.location}!`;
+            const targetProfile = state.latestMatchModalProfile;
+            closeMatchModal();
+            if (!targetProfile) return;
+
+            switchTab("matches");
+            selectChat(targetProfile.id);
+            dispatchUserMessage(text);
+        }
+
+        // --- 8. Navigation & Real-Time Simulated Chat ---
+        function switchTab(tab) {
+            const discoverView = document.getElementById("view-discover");
+            const matchesView = document.getElementById("view-matches");
+            const tabDiscover = document.getElementById("tab-discover");
+            const tabMatches = document.getElementById("tab-matches");
+
+            if (tab === "discover") {
+                discoverView.classList.remove("hidden");
+                matchesView.classList.add("hidden");
+                tabDiscover.className = "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-sand-900 shadow-sm cursor-pointer";
+                tabMatches.className = "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-stone-600 hover:text-sand-900 relative cursor-pointer";
+            } else {
+                discoverView.classList.add("hidden");
+                matchesView.classList.remove("hidden");
+                tabMatches.className = "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-sand-900 shadow-sm relative cursor-pointer";
+                tabDiscover.className = "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-stone-600 hover:text-sand-900 cursor-pointer";
+                renderMatchesList();
+                if (!state.activeChatId && state.matches.length > 0) {
+                    selectChat(state.matches[0].profile.id);
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function updateMatchBadge() {
+            const badge = document.getElementById("match-badge");
+            const totalUnread = state.matches.reduce((sum, m) => sum + m.unread, 0);
+            if (state.matches.length > 0) {
+                badge.classList.remove("hidden");
+                badge.textContent = totalUnread > 0 ? totalUnread : state.matches.length;
+            } else {
+                badge.classList.add("hidden");
+            }
+        }
+
+        function renderMatchesList() {
+            const listEl = document.getElementById("matches-list");
+            if (state.matches.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-6 text-center text-xs text-stone-400">
+                        No global matches yet. Connect with someone in Discover to unlock live chat!
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = state.matches.map(m => {
+                const isSelected = state.activeChatId === m.profile.id;
+                const lastMsg = m.messages[m.messages.length - 1];
+                return `
+                    <button onclick="selectChat('${m.profile.id}')"
+                        class="w-full p-3 rounded-2xl text-left transition flex items-center gap-3 cursor-pointer ${
+                            isSelected ? 'bg-sand-900 text-white shadow-md' : 'hover:bg-white/80 text-sand-900'
+                        }">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${m.profile.gradient} text-white font-serif text-lg flex items-center justify-center shrink-0 relative">
+                            ${m.profile.initials}
+                            ${m.unread > 0 ? `<span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-terracotta-500 border-2 border-white"></span>` : ''}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between">
+                                <p class="text-sm font-bold truncate">${m.profile.name}</p>
+                                <span class="text-[10px] ${isSelected ? 'text-amber-200' : 'text-stone-400'}">${m.profile.country}</span>
+                            </div>
+                            <p class="text-xs truncate mt-0.5 ${isSelected ? 'text-stone-300' : 'text-stone-500'}">
+                                ${lastMsg ? lastMsg.text : 'Say hello!'}
+                            </p>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectChat(profileId) {
+            state.activeChatId = profileId;
+            const match = state.matches.find(m => m.profile.id === profileId);
+            if (!match) return;
+
+            match.unread = 0;
+            saveStateToStorage();
+            updateMatchBadge();
+            renderMatchesList();
+
+            document.getElementById("chat-empty-state").classList.add("hidden");
+            document.getElementById("chat-active-container").classList.remove("hidden");
+
+            const p = match.profile;
+            const avatarEl = document.getElementById("chat-header-avatar");
+            avatarEl.textContent = p.initials;
+            avatarEl.className = `w-11 h-11 rounded-2xl flex items-center justify-center text-white font-serif text-xl shadow-sm bg-gradient-to-br ${p.gradient}`;
+
+            document.getElementById("chat-header-name").textContent = `${p.name}, ${p.age}`;
+            document.getElementById("chat-header-compat").textContent = `${match.compatibility}% Match`;
+            document.getElementById("chat-header-meta").textContent = `${p.city}, ${p.country} · Local time ${getLocalTime(p.timezone)}`;
+            document.getElementById("chat-header-langs").textContent = `Speaks: ${p.speaks.join(", ")} · Learning: ${p.learning.join(", ")}`;
+            document.getElementById("golden-hour-title").textContent = `Golden Hour Overlap: ${p.goldenHour}`;
+            document.getElementById("golden-hour-sub").textContent = `Ideal synchronized awake window between ${state.user.location} & ${p.city}`;
+
+            // Build tailored smart icebreakers
+            const shared = p.interests.filter(i => state.user.interests.includes(i));
+            const starters = [
+                shared[0] ? `What got you into ${shared[0]}?` : `What's your favorite spot in ${p.city}?`,
+                `Teach me a local phrase in ${p.speaks[0]}!`,
+                `Tell me more about: "${p.promptQ}"`
+            ];
+
+            document.getElementById("smart-icebreakers").innerHTML = starters.map(s => `
+                <button type="button" onclick="useIcebreakerChip('${s.replace(/'/g, "\\'")}')"
+                    class="shrink-0 px-3 py-1.5 rounded-full bg-white hover:bg-terracotta-50 border border-stone-200 hover:border-terracotta-300 text-[11px] font-medium text-sand-800 transition cursor-pointer">
+                    ✨ ${s}
+                </button>
+            `).join("");
+
+            renderChatMessages(match);
+            lucide.createIcons();
+        }
+
+        function useIcebreakerChip(text) {
+            const input = document.getElementById("chat-input");
+            input.value = text;
+            input.focus();
+        }
+
+        function toggleMessageTranslation(msgId) {
+            const match = state.matches.find(m => m.profile.id === state.activeChatId);
+            if (!match) return;
+            const msg = match.messages.find(m => m.id === msgId);
+            if (!msg || !msg.translation) return;
+            msg.translatedVisible = !msg.translatedVisible;
+            renderChatMessages(match);
+        }
+
+        function renderChatMessages(match) {
+            const feed = document.getElementById("chat-messages-feed");
+            feed.innerHTML = match.messages.map(msg => {
+                const isMe = msg.sender === "me";
+
+                // Interactive Virtual Coffee / Watch Party Card
+                if (msg.type === "invite") {
+                    return `
+                        <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} animate-pop-in">
+                            <div class="max-w-[85%] sm:max-w-[75%] p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-300/80 shadow-sm space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-terracotta-600 flex items-center gap-1">
+                                        ☕ Global Golden Hour Invite
+                                    </span>
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${msg.accepted ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200/70 text-amber-900'}">
+                                        ${msg.accepted ? 'Accepted ✓' : 'Pending'}
+                                    </span>
+                                </div>
+                                <p class="text-sm font-bold text-sand-900">${msg.title}</p>
+                                <p class="text-xs text-stone-600">${msg.subtitle}</p>
+                            </div>
+                            <span class="text-[10px] text-stone-400 mt-1 px-1">${msg.time}</span>
+                        </div>
+                    `;
+                }
+
+                // Interactive 'Two Truths & a Lie' Mini-Game Card
+                if (msg.type === "game") {
+                    const g = msg.gameData;
+                    return `
+                        <div class="flex flex-col items-start animate-pop-in">
+                            <div class="w-full max-w-[92%] sm:max-w-[82%] p-4 rounded-2xl bg-sand-900 text-white shadow-md border border-stone-700 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                                        🎲 Two Truths & a Lie · ${match.profile.name}
+                                    </span>
+                                    ${g.answered ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">+4% Synergy</span>` : ''}
+                                </div>
+                                <p class="text-xs text-stone-300">Spot which statement is the lie:</p>
+                                <div class="space-y-1.5">
+                                    ${g.statements.map((stmt, idx) => {
+                                        let btnStyle = "bg-white/10 hover:bg-white/20 border-white/15 text-white";
+                                        if (g.answered) {
+                                            if (idx === g.lieIndex) {
+                                                btnStyle = "bg-emerald-500/25 border-emerald-400 text-emerald-200 font-semibold";
+                                            } else if (idx === g.pickedIndex) {
+                                                btnStyle = "bg-rose-500/25 border-rose-400 text-rose-200";
+                                            } else {
+                                                btnStyle = "bg-white/5 border-white/10 text-stone-400";
+                                            }
+                                        }
+                                        return `
+                                            <button type="button" ${g.answered ? 'disabled' : `onclick="guessTwoTruths('${msg.id}', ${idx})"`}
+                                                class="w-full text-left p-2.5 rounded-xl border text-xs transition ${btnStyle} ${g.answered ? 'cursor-default' : 'cursor-pointer'}">
+                                                <span class="font-bold mr-1.5">${idx + 1}.</span>${stmt}
+                                            </button>
+                                        `;
+                                    }).join("")}
+                                </div>
+                                ${g.answered ? `
+                                    <div class="p-2.5 rounded-xl bg-white/10 text-xs text-amber-100 leading-relaxed">
+                                        ${g.revealNote}
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <span class="text-[10px] text-stone-400 mt-1 px-1">${msg.time}</span>
+                        </div>
+                    `;
+                }
+
+                // Standard Text Bubble with Optional Native Translation Toggle
+                return `
+                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} animate-pop-in">
+                        <div class="max-w-[82%] sm:max-w-[74%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed shadow-xs ${
+                            isMe
+                            ? 'bg-sand-900 text-white rounded-br-sm'
+                            : 'bg-white border border-stone-200/80 text-sand-900 rounded-bl-sm'
+                        }">
+                            <p>${msg.text}</p>
+                            ${msg.translation ? `
+                                <div class="mt-2 pt-1.5 border-t ${isMe ? 'border-white/15' : 'border-stone-200/70'}">
+                                    ${msg.translatedVisible ? `<p class="text-xs italic text-terracotta-600 mb-1">“${msg.translation}”</p>` : ''}
+                                    <button type="button" onclick="toggleMessageTranslation('${msg.id}')"
+                                        class="text-[11px] font-semibold text-terracotta-600 hover:underline flex items-center gap-1 cursor-pointer">
+                                        🌐 ${msg.translatedVisible ? 'Hide Translation' : 'Translate to English'}
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <span class="text-[10px] text-stone-400 mt-1 px-1">${msg.time}</span>
+                    </div>
+                `;
+            }).join("");
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function sendVirtualCoffeeInvite() {
+            const match = state.matches.find(m => m.profile.id === state.activeChatId);
+            if (!match) return;
+
+            const inviteId = "inv-" + Date.now();
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            match.messages.push({
+                id: inviteId,
+                sender: "me",
+                type: "invite",
+                title: `15-Min Virtual Coffee & Cultural Swap`,
+                subtitle: `${match.profile.goldenHour}`,
+                accepted: false,
+                time: now
+            });
+            saveStateToStorage();
+            renderChatMessages(match);
+
+            // Simulate match accepting the Golden Hour coffee invite
+            setTimeout(() => {
+                const inv = match.messages.find(m => m.id === inviteId);
+                if (inv) inv.accepted = true;
+                match.messages.push({
+                    id: "m-" + Date.now(),
+                    sender: "them",
+                    type: "text",
+                    text: `I'd love that! Brewing my favorite cup in ${match.profile.city}—that Golden Hour slot works wonderfully.`,
+                    translation: null,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                });
+                saveStateToStorage();
+                if (state.activeChatId === match.profile.id) {
+                    renderChatMessages(match);
+                }
+                showToast(`${match.profile.name} accepted your Virtual Coffee invite!`, "emerald");
+            }, 1200);
+        }
+
+        function launchTwoTruthsGame() {
+            const match = state.matches.find(m => m.profile.id === state.activeChatId);
+            if (!match) return;
+
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            match.messages.push({
+                id: "game-" + Date.now(),
+                sender: "them",
+                type: "game",
+                time: now,
+                gameData: {
+                    statements: match.profile.twoTruths.statements,
+                    lieIndex: match.profile.twoTruths.lieIndex,
+                    revealNote: match.profile.twoTruths.revealNote,
+                    answered: false,
+                    pickedIndex: null
+                }
+            });
+            saveStateToStorage();
+            renderChatMessages(match);
+        }
+
+        function guessTwoTruths(msgId, pickedIndex) {
+            const match = state.matches.find(m => m.profile.id === state.activeChatId);
+            if (!match) return;
+            const msg = match.messages.find(m => m.id === msgId);
+            if (!msg || !msg.gameData || msg.gameData.answered) return;
+
+            msg.gameData.answered = true;
+            msg.gameData.pickedIndex = pickedIndex;
+
+            const won = pickedIndex === msg.gameData.lieIndex;
+            match.compatibility = Math.min(99, match.compatibility + (won ? 4 : 2));
+            document.getElementById("chat-header-compat").textContent = `${match.compatibility}% Match`;
+
+            saveStateToStorage();
+            renderChatMessages(match);
+            showToast(won ? `Spot on! +4% Compatibility unlocked!` : `So close! +2% Compatibility unlocked!`, "emerald");
+        }
+
+        document.getElementById("chat-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const input = document.getElementById("chat-input");
+            const text = input.value.trim();
+            if (!text || !state.activeChatId) return;
+            input.value = "";
+            dispatchUserMessage(text);
+        });
+
+        function dispatchUserMessage(text) {
+            const match = state.matches.find(m => m.profile.id === state.activeChatId);
+            if (!match) return;
+
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            match.messages.push({ id: "m-" + Date.now(), sender: "me", type: "text", text, time: now });
+            saveStateToStorage();
+            renderChatMessages(match);
+            renderMatchesList();
+
+            // If connected to a live peer in another browser tab, send via BroadcastChannel
+            if (match.profile.isLivePeer && peerChannel) {
+                peerChannel.postMessage({
+                    type: "PEER_CHAT",
+                    senderTabId: TAB_SESSION_ID,
+                    targetTabId: match.profile.peerTabId,
+                    text
+                });
+                return;
+            }
+
+            // Otherwise trigger realistic simulated global reply
+            const typingEl = document.getElementById("typing-indicator");
+            document.getElementById("typing-name").textContent = `${match.profile.name.split(" ")[0]} is writing from ${match.profile.city}...`;
+            typingEl.classList.remove("hidden");
+
+            setTimeout(() => {
+                typingEl.classList.add("hidden");
+                match.replyIndex = (match.replyIndex + 1) % match.profile.replies.length;
+                const replyObj = generateContextualReply(match.profile, text, match.replyIndex);
+
+                match.messages.push({
+                    id: "m-" + Date.now(),
+                    sender: "them",
+                    type: "text",
+                    text: replyObj.original,
+                    translation: replyObj.translation,
+                    translatedVisible: false,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                });
+
+                if (state.activeChatId !== match.profile.id) {
+                    match.unread += 1;
+                    updateMatchBadge();
+                } else {
+                    renderChatMessages(match);
+                }
+                saveStateToStorage();
+                renderMatchesList();
+            }, 1300);
+        }
+
+        function generateContextualReply(profile, userText, fallbackIdx) {
+            const lower = userText.toLowerCase();
+            if (lower.includes("coffee") || lower.includes("tea") || lower.includes("food")) {
+                return {
+                    original: `You're speaking my language! In ${profile.city}, sharing a warm drink is basically how every great friendship starts. What's your favorite local spot where you live?`,
+                    translation: null
+                };
+            }
+            if (lower.includes("phrase") || lower.includes("language") || lower.includes("teach")) {
+                return profile.nativeGreeting;
+            }
+            if (lower.includes("music") || lower.includes("song") || lower.includes("movie") || lower.includes("book")) {
+                return {
+                    original: `Ooh I love that topic—it says so much about a person's inner world. I'll send you one of my favorite discoveries from ${profile.country} next!`,
+                    translation: null
+                };
+            }
+            if (lower.includes("travel") || lower.includes("visit") || lower.includes("city")) {
+                return {
+                    original: `Whenever you make it to ${profile.city}, consider me your local guide! Where else is at the very top of your travel bucket list right now?`,
+                    translation: null
+                };
+            }
+            return profile.replies[fallbackIdx];
+        }
+
+        // --- 9. Passport Details Modal & Toast Helper ---
+        function viewMatchProfileModal() {
+            const match = state.matches.find(m => m.profile.id === state.activeChatId);
+            if (!match) return;
+            openPassportForProfile(match.profile);
+        }
+
+        function openPassportForProfile(p) {
+            const avatar = document.getElementById("pm-avatar");
+            avatar.textContent = p.initials;
+            avatar.className = `w-14 h-14 rounded-2xl flex items-center justify-center text-white font-serif text-2xl shadow-md bg-gradient-to-br ${p.gradient}`;
+
+            document.getElementById("pm-name").textContent = `${p.name}, ${p.age}`;
+            document.getElementById("pm-loc").textContent = `${p.city}, ${p.country} • ${p.goal}`;
+            document.getElementById("pm-langs").textContent = `Speaks: ${p.speaks.join(", ")} · Learning: ${p.learning.join(", ")}`;
+            document.getElementById("pm-bio").textContent = p.bio;
+            document.getElementById("pm-prompt-q").textContent = p.promptQ;
+            document.getElementById("pm-prompt-a").textContent = `“${p.promptA}”`;
+            document.getElementById("pm-tags").innerHTML = p.interests.map(t =>
+                `<span class="px-3 py-1 rounded-full bg-sand-100 text-sand-800 text-xs font-semibold">${t}</span>`
+            ).join("");
+
+            document.getElementById("passport-modal").classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closePassportModal() {
+            document.getElementById("passport-modal").classList.add("hidden");
+        }
+
+        function showToast(message, tone = "emerald") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const dotColor = tone === "amber" ? "bg-amber-400" : "bg-emerald-400";
+            toast.className = "glass-dark text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 animate-pop-in";
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
