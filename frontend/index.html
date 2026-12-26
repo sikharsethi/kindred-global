@@ -287,7 +287,7 @@
                     <span class="font-serif text-xl sm:text-2xl text-sand-900 leading-none">Kindred Global</span>
                     <div class="hidden sm:flex items-center gap-1.5 text-[11px] text-stone-500 mt-0.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span id="live-online-count">1,428 explorers online worldwide</span>
+                        <span id="live-online-count">Connecting to global server...</span>
                         <span id="live-peer-pill" class="hidden ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
                             +1 Live Tab Connected
                         </span>
@@ -2692,41 +2692,11 @@ function connectLiveWebSocket() {
         function sendVirtualCoffeeInvite() {
             const match = state.matches.find(m => m.profile.id === state.activeChatId);
             if (!match) return;
-
-            const inviteId = "inv-" + Date.now();
-            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-            match.messages.push({
-                id: inviteId,
-                sender: "me",
-                type: "invite",
-                title: `15-Min Virtual Coffee & Cultural Swap`,
-                subtitle: `${match.profile.goldenHour}`,
-                accepted: false,
-                time: now
-            });
-            saveStateToStorage();
-            renderChatMessages(match);
-
-            // Simulate match accepting the Golden Hour coffee invite
-            setTimeout(() => {
-                const inv = match.messages.find(m => m.id === inviteId);
-                if (inv) inv.accepted = true;
-                match.messages.push({
-                    id: "m-" + Date.now(),
-                    sender: "them",
-                    type: "text",
-                    text: `I'd love that! Brewing my favorite cup in ${match.profile.city}—that Golden Hour slot works wonderfully.`,
-                    translation: null,
-                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                });
-                saveStateToStorage();
-                if (state.activeChatId === match.profile.id) {
-                    renderChatMessages(match);
-                }
-                showToast(`${match.profile.name} accepted your Virtual Coffee invite!`, "emerald");
-            }, 1200);
+            dispatchUserMessage(`☕ Want to do a 15-min Virtual Coffee during our Golden Hour (${match.profile.goldenHour})?`);
         }
+
+
+
 
         function launchTwoTruthsGame() {
             const match = state.matches.find(m => m.profile.id === state.activeChatId);
