@@ -2,10 +2,13 @@ spring:
   application:
     name: kindred-backend
   datasource:
-    url: jdbc:postgresql://localhost:5432/kindred_db
-    username: kindred_user
-    password: kindred_password
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/kindred_db}
+    username: ${SPRING_DATASOURCE_USERNAME:kindred_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:kindred_password}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
+
+server:
+  port: ${PORT:8080}
