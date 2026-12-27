@@ -819,7 +819,7 @@ function mapBackendUserToProfile(u) {
         replies: []
     };
 }
-
+let backendDiscoverProfiles = [];
 async function syncFromSpringBoot() {
     try {
         // 1. Load live matches for Shekhar (User 1)
@@ -827,6 +827,20 @@ async function syncFromSpringBoot() {
         if (matchesRes.ok) {
             const backendMatches = await matchesRes.json();
             backendConnected = true;
+
+            // Load real users count for header
+        const usersRes = await fetch(`${API_BASE}/users`);
+        if (usersRes.ok) {
+            const allUsers = await usersRes.json();
+            const countEl = document.getElementById("live-online-count");
+            if (countEl) {
+                countEl.textContent = `${allUsers.length} explorer${allUsers.length === 1 ? '' : 's'} registered live`;
+            }
+            // Populate discover deck with real PostgreSQL users (excluding self)
+            backendDiscoverProfiles = allUsers
+                .filter(u => u.id !== currentBackendUserId)
+                .map(mapBackendUserToProfile);
+        }
 
             for (const bm of backendMatches) {
                 const profile = mapBackendUserToProfile(bm.partner);
@@ -1869,7 +1883,7 @@ function connectLiveWebSocket() {
         }
 
         function getFilteredProfiles() {
-            const combined = [...Array.from(livePeerProfiles.values()), ...GLOBAL_PROFILES];
+            const combined = [...Array.from(livePeerProfiles.values()), ...backendDiscoverProfiles];
             return combined
                 .filter(p => !state.swipedIds.has(p.id))
                 .filter(p => state.selectedRegion === "All Regions" || p.region === state.selectedRegion)
