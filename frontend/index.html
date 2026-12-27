@@ -759,8 +759,8 @@
 
         let livePeerProfiles = new Map(); // tabId -> profile object from other open tabs
         // --- 1. Spring Boot Backend API & WebSocket Bridge ---
-const API_BASE = "http://localhost:8080/api";
-const WS_URL = "ws://localhost:8080/ws";
+const API_BASE = "https://kindred-global.onrender.com/";
+const WS_URL = "https://kindred-global.onrender.com/";
 let currentBackendUserId = 1; // Default to User 1 (Shekhar) in PostgreSQL
 let stompClient = null;
 let backendConnected = false;
