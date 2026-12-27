@@ -3,8 +3,8 @@
 A full-stack global social matching and real-time messaging web application built with **Java 21**, **Spring Boot**, **STOMP WebSockets**, and **PostgreSQL**. Every user profile, match, and chat message is backed live by PostgreSQL—no mock cards, fake counters, or simulated replies.
 
 ## Live Links
-- **Frontend (Render Static Site):** `https://kindred-global-1.onrender.com`
-- **Backend API (Render Docker Web Service):** `https://kindred-global.onrender.com/api/users`
+- **Frontend (Render Static Site):** [https://kindred-global-1.onrender.com](https://kindred-global-1.onrender.com)
+- **Backend API (Render Docker Web Service):** [https://kindred-global.onrender.com/api/users](https://kindred-global.onrender.com/api/users)
 
 ## Key Features
 - **Live PostgreSQL User Discovery:** Header counter and Discover deck pull registered users directly from `GET /api/users`.
