@@ -640,13 +640,13 @@
     async function syncFromSpringBoot() {
         try {
             // 1. Fetch all live users for the header counter & Discover deck
-            const usersRes = await fetch(`${API_BASE}/users`);
+            const usersRes = await fetch(`${API_BASE}/users/online`);
             if (usersRes.ok) {
                 backendConnected = true;
                 const allUsers = await usersRes.json();
                 const countEl = document.getElementById("live-online-count");
                 if (countEl) {
-                    countEl.textContent = `${allUsers.length} explorer${allUsers.length === 1 ? '' : 's'} registered live`;
+                    countEl.textContent = `${allUsers.length} explorer${allUsers.length === 1 ? '' : 's'} online now`;
                 }
                 backendDiscoverProfiles = allUsers
                     .filter(u => u.id !== currentBackendUserId)
@@ -705,6 +705,9 @@
 
         stompClient = new StompJs.Client({
             brokerURL: WS_URL,
+            connectHeaders: {
+        userId: String(currentBackendUserId)
+    },
             reconnectDelay: 5000,
             onConnect: () => {
                 state.matches.forEach(m => {

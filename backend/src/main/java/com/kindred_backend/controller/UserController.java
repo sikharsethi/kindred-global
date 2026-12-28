@@ -9,12 +9,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/users")
 @CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class UserController {
+    private final WebSocketPresenceListener presenceListener;
 
     private final UserService userService;
 
@@ -32,5 +34,12 @@ public class UserController {
     @GetMapping
     public List<UserResponse> getAllUsers() {
         return userService.getAllUsers();
+    }
+    @GetMapping("/online")
+    public List<UserResponse> getOnlineUsers() {
+        Set<Long> onlineIds = presenceListener.getOnlineUserIds();
+        return userService.getAllUsers().stream()
+                .filter(u -> onlineIds.contains(u.id()))
+                .toList();
     }
 }
