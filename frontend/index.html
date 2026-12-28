@@ -814,6 +814,9 @@
     }
 
     function resetAllSavedData() {
+    document.getElementById("chat-active-container").classList.add("hidden");
+            document.getElementById("chat-empty-state").classList.remove("hidden");
+            document.getElementById("chat-messages-feed").innerHTML = "";
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem("kindred_backend_user_id");
         currentBackendUserId = 1;
@@ -823,6 +826,8 @@
         state.matches = [];
         state.activeChatId = null;
         hydrateOnboardingInputs();
+        renderMatchesList();
+        updateMatchBadge();
         document.getElementById("app-shell").classList.add("hidden");
         document.getElementById("onboarding-screen").classList.remove("hidden");
         renderOnboardingSelectors();
