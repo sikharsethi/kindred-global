@@ -153,6 +153,26 @@
                 </div>
             </div>
 
+            <!-- Required Backend Fields: Email & Region -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Email</label>
+                    <input type="email" id="user-email" required maxlength="120" placeholder="e.g., maya@example.com" value=""
+                           class="w-full px-4 py-2.5 rounded-2xl bg-white/90 border border-stone-200/90 focus:border-terracotta-500 outline-none text-sm font-medium transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Region</label>
+                    <select id="user-region" required
+                            class="w-full px-4 py-2.5 rounded-2xl bg-white/90 border border-stone-200/90 focus:border-terracotta-500 outline-none text-sm font-medium transition">
+                        <option value="Asia">Asia</option>
+                        <option value="Europe">Europe</option>
+                        <option value="Americas">Americas</option>
+                        <option value="Africa">Africa</option>
+                        <option value="Oceania">Oceania</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Languages You Speak</label>
@@ -234,9 +254,6 @@
                 <div class="hidden sm:flex items-center gap-1.5 text-[11px] text-stone-500 mt-0.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span id="live-online-count">Connecting to global server...</span>
-                    <span id="live-peer-pill" class="hidden ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
-                            +1 Live Tab Connected
-                        </span>
                 </div>
             </div>
         </div>
@@ -252,11 +269,6 @@
                 <i data-lucide="message-circle-heart" class="w-4 h-4 text-terracotta-500"></i>
                 <span>Matches</span>
                 <span id="match-badge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta-500 text-white">0</span>
-            </button>
-            <button onclick="openLivePeerModal()" title="Live 2-Tab Peer Mode"
-                    class="p-2 rounded-xl text-stone-600 hover:bg-white/80 hover:text-emerald-700 transition cursor-pointer relative">
-                <i data-lucide="radio-tower" class="w-4 h-4"></i>
-                <span id="peer-dot-indicator" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
             </button>
             <button onclick="editPassport()" title="Edit Your Passport"
                     class="p-2 rounded-xl text-stone-600 hover:bg-white/80 hover:text-sand-900 transition cursor-pointer">
@@ -545,47 +557,14 @@
     </div>
 </div>
 
-<!-- MODAL: LIVE 2-TAB PEER -->
-<div id="peer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-sand-900/65 backdrop-blur-sm">
-    <div class="glass-panel max-w-md w-full rounded-3xl p-6 shadow-2xl animate-pop-in space-y-4">
-        <div class="flex items-start justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm"><i data-lucide="radio-tower" class="w-5 h-5"></i></div>
-                <div>
-                    <h3 class="font-serif text-2xl text-sand-900">Live 2-Tab Peer Radar</h3>
-                    <p class="text-xs text-stone-500">Instant same-browser testing via BroadcastChannel</p>
-                </div>
-            </div>
-            <button onclick="closePeerModal()" class="p-2 rounded-xl bg-sand-100 hover:bg-sand-200 text-stone-600 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-sand-100/90 border border-sand-200/80 text-xs text-stone-700 space-y-1.5 leading-relaxed">
-            <p><strong class="text-sand-900">How to test live multi-user matching:</strong></p>
-            <p>1. Open this page in a <strong>second browser tab</strong>.</p>
-            <p>2. Give the second tab a different Passport name & city, then launch its radar.</p>
-            <p>3. Both tabs will appear in each other's <strong>Discover Deck</strong> & <strong>World Map</strong> with live chat!</p>
-        </div>
-        <div id="peer-status-list" class="space-y-2"></div>
-        <div class="flex items-center gap-2 pt-1">
-            <button onclick="spawnSimulatedPeerTab()" class="flex-1 py-3 px-4 rounded-2xl bg-sand-900 hover:bg-terracotta-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i><span>Open 2nd Live Tab</span>
-            </button>
-            <button onclick="broadcastPeerPresence()" class="py-3 px-4 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-semibold transition cursor-pointer">Ping Tabs</button>
-        </div>
-    </div>
-</div>
-
 <script>
     // --- 1. Backend API & WebSocket Config (Production Render URLs) ---
     const STORAGE_KEY = "kindred_global_state_v1";
-    const TAB_SESSION_ID = "tab-" + Math.random().toString(36).slice(2, 9);
-    const peerChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("kindred_global_live_mesh") : null;
-
     const API_BASE = "https://kindred-global.onrender.com/api";
     const WS_URL = "wss://kindred-global.onrender.com/ws";
-    let currentBackendUserId = 1;
+    let currentBackendUserId = Number(localStorage.getItem("kindred_backend_user_id")) || 1;
     let stompClient = null;
     let backendConnected = false;
-    let livePeerProfiles = new Map();
     let backendDiscoverProfiles = [];
 
     const REGION_MAP_COORDS = {
@@ -766,8 +745,10 @@
         onboarded: false,
         user: {
             name: "",
+            email: "",
             age: "",
             location: "",
+            region: "Asia",
             speaks: "",
             learning: "",
             goal: "Cultural Exchange",
@@ -834,8 +815,10 @@
 
     function resetAllSavedData() {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem("kindred_backend_user_id");
+        currentBackendUserId = 1;
         state.onboarded = false;
-        state.user = { name: "", age: "", location: "", speaks: "", learning: "", goal: "Cultural Exchange", interests: [], bio: "", hasVoiceIntro: false, voiceBlobUrl: null };
+        state.user = { name: "", email: "", age: "", location: "", region: "Asia", speaks: "", learning: "", goal: "Cultural Exchange", interests: [], bio: "", hasVoiceIntro: false, voiceBlobUrl: null };
         state.swipedIds.clear();
         state.matches = [];
         state.activeChatId = null;
@@ -846,119 +829,7 @@
         showToast("Saved passport & match history cleared.", "amber");
     }
 
-    // --- 3. Live 2-Tab Peer Mesh ---
-    function buildCurrentTabPeerProfile() {
-        const initials = (state.user.name || "LP").split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2) || "LP";
-        const speaksArr = (state.user.speaks || "").split(",").map(s => s.trim()).filter(Boolean);
-        const learningArr = (state.user.learning || "").split(",").map(s => s.trim()).filter(Boolean);
-        const parts = (state.user.location || "").split(",");
-        const city = (parts[0] || "Live Tab").trim();
-        const country = (parts[1] || "Browser Peer").trim();
-
-        return {
-            id: "peer_" + TAB_SESSION_ID,
-            peerTabId: TAB_SESSION_ID,
-            isLivePeer: true,
-            name: state.user.name,
-            age: state.user.age,
-            city, country,
-            region: "Americas",
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-            mapCoords: { x: 225, y: 155 },
-            distanceKm: 0,
-            goal: state.user.goal,
-            speaks: speaksArr.length ? speaksArr : ["English"],
-            learning: learningArr.length ? learningArr : ["Spanish"],
-            voicePitch: [270, 320, 300, 350, 310, 280],
-            voiceDuration: "0:08",
-            goldenHour: "Live Now · Same Browser Session",
-            interests: state.user.interests,
-            gradient: "from-emerald-600 via-teal-600 to-cyan-600",
-            initials,
-            avatarSvg: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" fill="#059669"/><circle cx="60" cy="60" r="42" stroke="rgba(255,255,255,0.28)" stroke-width="5" fill="none"/><circle cx="60" cy="50" r="20" fill="#A7F3D0"/></svg>`,
-            bio: state.user.bio,
-            promptQ: "Live Browser Explorer",
-            promptA: `Connected in real time from ${state.user.location}!`,
-            likesBack: true,
-            nativeGreeting: {
-                original: `Hey! I'm live in another browser tab right now from ${state.user.location}. Let's chat!`,
-                translation: null
-            },
-            twoTruths: {
-                statements: ["I'm chatting live from a second tab.", "I love discovering cultures.", "I'm a bot."],
-                lieIndex: 2,
-                revealNote: "100% real human in your other tab!"
-            },
-            replies: []
-        };
-    }
-
-    function broadcastPeerPresence() {
-        if (!peerChannel || !state.onboarded) return;
-        peerChannel.postMessage({ type: "PEER_HELLO", senderTabId: TAB_SESSION_ID, profile: buildCurrentTabPeerProfile() });
-    }
-
-    if (peerChannel) {
-        peerChannel.onmessage = (event) => {
-            const msg = event.data;
-            if (!msg || msg.senderTabId === TAB_SESSION_ID) return;
-
-            if (msg.type === "PEER_HELLO") {
-                const isNew = !livePeerProfiles.has(msg.senderTabId);
-                livePeerProfiles.set(msg.senderTabId, msg.profile);
-                updateLivePeerUI();
-                renderDiscoveryCard();
-                renderWorldMap();
-                if (isNew && state.onboarded) {
-                    showToast(`Live explorer ${msg.profile.name} joined!`, "emerald");
-                    peerChannel.postMessage({ type: "PEER_ACK", senderTabId: TAB_SESSION_ID, targetTabId: msg.senderTabId, profile: buildCurrentTabPeerProfile() });
-                }
-            } else if (msg.type === "PEER_ACK" && msg.targetTabId === TAB_SESSION_ID) {
-                livePeerProfiles.set(msg.senderTabId, msg.profile);
-                updateLivePeerUI();
-                renderDiscoveryCard();
-                renderWorldMap();
-            } else if (msg.type === "PEER_CONNECT" && msg.targetTabId === TAB_SESSION_ID) {
-                livePeerProfiles.set(msg.senderTabId, msg.profile);
-                const enriched = { ...msg.profile, compatibility: calculateCompatibility(msg.profile) };
-                state.swipedIds.add(enriched.id);
-                renderDiscoveryCard();
-                renderWorldMap();
-                createGlobalMatch(enriched, false, true);
-                saveStateToStorage();
-            } else if (msg.type === "PEER_CHAT" && msg.targetTabId === TAB_SESSION_ID) {
-                const senderProfileId = "peer_" + msg.senderTabId;
-                let match = state.matches.find(m => m.profile.id === senderProfileId);
-                if (match) {
-                    match.messages.push({ id: "m-" + Date.now(), sender: "them", type: "text", text: msg.text, translation: null, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-                    if (state.activeChatId !== senderProfileId) { match.unread += 1; updateMatchBadge(); } else { renderChatMessages(match); }
-                    renderMatchesList();
-                    saveStateToStorage();
-                }
-            }
-        };
-    }
-
-    function updateLivePeerUI() {
-        const count = livePeerProfiles.size;
-        const pill = document.getElementById("live-peer-pill");
-        const dot = document.getElementById("peer-dot-indicator");
-        if (pill) { pill.classList.toggle("hidden", count === 0); pill.textContent = `+${count} Live Tab${count > 1 ? 's' : ''} Connected`; }
-        if (dot) dot.classList.toggle("hidden", count === 0);
-        renderPeerModalList();
-    }
-    function openLivePeerModal() { broadcastPeerPresence(); renderPeerModalList(); document.getElementById("peer-modal").classList.remove("hidden"); lucide.createIcons(); }
-    function closePeerModal() { document.getElementById("peer-modal").classList.add("hidden"); }
-    function renderPeerModalList() {
-        const c = document.getElementById("peer-status-list");
-        if (!c) return;
-        const peers = Array.from(livePeerProfiles.values());
-        if (!peers.length) { c.innerHTML = `<p class="text-xs text-stone-400 text-center py-2">No other Kindred tabs detected yet.</p>`; return; }
-        c.innerHTML = peers.map(p => `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between"><div><p class="text-xs font-bold text-emerald-950">${p.name}, ${p.age}</p><p class="text-[11px] text-emerald-800">${p.city}, ${p.country}</p></div><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span></div>`).join("");
-    }
-    function spawnSimulatedPeerTab() { try { window.open(window.location.href, "_blank"); } catch (_) { showToast("Open this URL in a second tab!", "amber"); } }
-
-    // --- 4. Initialization ---
+    // --- 3. Initialization ---
     document.addEventListener("DOMContentLoaded", () => {
         const restored = loadStateFromStorage();
         hydrateOnboardingInputs();
@@ -973,7 +844,6 @@
             renderDiscoveryCard();
             renderWorldMap();
             updateMatchBadge();
-            broadcastPeerPresence();
         }
         syncFromSpringBoot();
         lucide.createIcons();
@@ -981,8 +851,10 @@
 
     function hydrateOnboardingInputs() {
         document.getElementById("user-name").value = state.user.name || "";
+        document.getElementById("user-email").value = state.user.email || "";
         document.getElementById("user-age").value = state.user.age || "";
         document.getElementById("user-location").value = state.user.location || "";
+        document.getElementById("user-region").value = state.user.region || "Asia";
         document.getElementById("user-speaks").value = state.user.speaks || "";
         document.getElementById("user-learning").value = state.user.learning || "";
         document.getElementById("user-bio").value = state.user.bio || "";
@@ -1095,29 +967,82 @@
         renderOnboardingSelectors();
     }
 
-    document.getElementById("onboarding-form").addEventListener("submit", (e) => {
+    // --- 4. Onboarding Form Submit -> Real POST /api/users ---
+    document.getElementById("onboarding-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (state.user.interests.length < 3) { showToast("Please select at least 3 passions.", "amber"); return; }
-        state.user.name = document.getElementById("user-name").value.trim();
-        state.user.age = parseInt(document.getElementById("user-age").value, 10);
-        state.user.location = document.getElementById("user-location").value.trim();
-        state.user.speaks = document.getElementById("user-speaks").value.trim() || "English";
-        state.user.learning = document.getElementById("user-learning").value.trim() || "Spanish";
-        state.user.bio = document.getElementById("user-bio").value.trim();
+        if (state.user.interests.length < 3) {
+            showToast("Please select at least 3 passions.", "amber");
+            return;
+        }
 
-        state.onboarded = true;
-        syncUserHeaderUI();
-        saveStateToStorage();
-        broadcastPeerPresence();
+        const name = document.getElementById("user-name").value.trim();
+        const email = document.getElementById("user-email").value.trim();
+        const age = parseInt(document.getElementById("user-age").value, 10);
+        const locationStr = document.getElementById("user-location").value.trim();
+        const [cityPart, ...countryParts] = locationStr.split(",");
+        const city = (cityPart || locationStr).trim();
+        const country = countryParts.length ? countryParts.join(",").trim() : city;
+        const region = document.getElementById("user-region").value;
+        const speaks = document.getElementById("user-speaks").value.trim() || "English";
+        const learning = document.getElementById("user-learning").value.trim() || "Spanish";
+        const bio = document.getElementById("user-bio").value.trim();
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
-        document.getElementById("onboarding-screen").classList.add("hidden");
-        document.getElementById("app-shell").classList.remove("hidden");
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const originalBtnHtml = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating passport...";
 
-        renderFilterControls();
-        renderDiscoveryCard();
-        renderWorldMap();
-        updateMatchBadge();
-        showToast(`Welcome aboard, ${state.user.name}!`, "emerald");
+        const payload = {
+            name,
+            email,
+            age,
+            city,
+            country,
+            region,
+            timezone,
+            connectionGoal: state.user.goal,
+            bio,
+            interests: state.user.interests,
+            nativeLanguage: speaks.split(",")[0].trim(),
+            learningLanguage: learning.split(",")[0].trim()
+        };
+
+        try {
+            const res = await fetch(`${API_BASE}/users`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(errText || `HTTP ${res.status}`);
+            }
+
+            const createdUser = await res.json();
+            currentBackendUserId = createdUser.id;
+            localStorage.setItem("kindred_backend_user_id", String(createdUser.id));
+
+            state.user = { ...state.user, name, age, location: `${city}, ${country}`, speaks, learning, bio, email, region };
+            state.onboarded = true;
+            syncUserHeaderUI();
+            saveStateToStorage();
+
+            document.getElementById("onboarding-screen").classList.add("hidden");
+            document.getElementById("app-shell").classList.remove("hidden");
+
+            renderFilterControls();
+            await syncFromSpringBoot();
+            showToast(`Welcome aboard, ${name}! Saved live to the server.`, "emerald");
+        } catch (err) {
+            console.error("Registration failed:", err);
+            showToast("Could not register—check email uniqueness or wait for server wake-up.", "amber");
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+            lucide.createIcons();
+        }
     });
 
     function editPassport() {
@@ -1139,7 +1064,7 @@
     }
 
     function getAllAvailableProfiles() {
-        return [...Array.from(livePeerProfiles.values()), ...backendDiscoverProfiles];
+        return backendDiscoverProfiles;
     }
 
     function getFilteredProfiles() {
@@ -1148,7 +1073,7 @@
             .filter(p => state.selectedRegion === "All Regions" || p.region === state.selectedRegion)
             .filter(p => state.selectedIntent === "All Goals" || p.goal === state.selectedIntent)
             .map(p => ({ ...p, compatibility: calculateCompatibility(p) }))
-            .sort((a, b) => (b.isLivePeer ? 1 : 0) - (a.isLivePeer ? 1 : 0) || b.compatibility - a.compatibility);
+            .sort((a, b) => b.compatibility - a.compatibility);
     }
 
     function renderFilterControls() {
@@ -1411,7 +1336,7 @@
         }, 240);
     }
 
-    function createGlobalMatch(profile, isSuper, fromRemotePeer = false) {
+    function createGlobalMatch(profile, isSuper) {
         if (state.matches.some(m => m.profile.id === profile.id)) return;
         state.matches.unshift({
             profile,
@@ -1427,9 +1352,6 @@
         updateMatchBadge();
         renderMatchesList();
         openMatchModal(profile, isSuper);
-        if (profile.isLivePeer && !fromRemotePeer && peerChannel) {
-            peerChannel.postMessage({ type: "PEER_CONNECT", senderTabId: TAB_SESSION_ID, targetTabId: profile.peerTabId, profile: buildCurrentTabPeerProfile() });
-        }
     }
 
     function openMatchModal(profile, isSuper) {
@@ -1586,10 +1508,6 @@
                 fetch(`${API_BASE}/messages`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
             }
             return;
-        }
-
-        if (match.profile.isLivePeer && peerChannel) {
-            peerChannel.postMessage({ type: "PEER_CHAT", senderTabId: TAB_SESSION_ID, targetTabId: match.profile.peerTabId, text });
         }
 
         match.messages.push({ id: "m-" + Date.now(), sender: "me", type: "text", text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
