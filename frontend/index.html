@@ -1178,15 +1178,36 @@
     }
 
     function inspectMapProfileFull() { const p = getAllAvailableProfiles().find(item => item.id === state.selectedMapProfileId); if (p) openPassportForProfile(p); }
-    function connectFromMap() {
-        const p = getAllAvailableProfiles().find(item => item.id === state.selectedMapProfileId);
-        if (!p) return;
-        state.swipedIds.add(p.id);
-        saveStateToStorage();
-        renderDiscoveryCard();
-        renderWorldMap();
-        createGlobalMatch({ ...p, compatibility: calculateCompatibility(p) }, false);
-    }
+    async function connectFromMap() {
+            const p = getAllAvailableProfiles().find(item => item.id === state.selectedMapProfileId);
+            if (!p) return;
+            state.swipedIds.add(p.id);
+            saveStateToStorage();
+            renderDiscoveryCard();
+            renderWorldMap();
+
+            try {
+                const res = await fetch(`${API_BASE}/swipes`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        swiperId: currentBackendUserId,
+                        targetId: p.backendId,
+                        action: "LIKE"
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.matched && data.matchId) {
+                        createGlobalMatch({ ...p, compatibility: data.compatibilityScore || calculateCompatibility(p) }, false, data.matchId);
+                    } else {
+                        showToast(`Connection signal sent to ${p.name}.`, "emerald");
+                    }
+                }
+            } catch (err) {
+                console.error("Map swipe error:", err);
+            }
+        }
 
     function renderDiscoveryCard() {
         const stage = document.getElementById("card-stage");
@@ -1314,45 +1335,90 @@
         else if (e.key === "ArrowUp") { e.preventDefault(); handleDecision("super"); }
     });
 
-    function handleDecision(type) {
-        const deck = getFilteredProfiles();
-        if (deck.length === 0) return;
-        const target = deck[0];
-        const card = document.getElementById("active-profile-card");
-        if (card) {
-            card.style.transition = "transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease";
-            card.style.transform = type === "pass" ? "translateX(-130%) rotate(-18deg)" : type === "super" ? "translateY(-120%) scale(1.04)" : "translateX(130%) rotate(18deg)";
-            card.style.opacity = "0";
-        }
-        setTimeout(() => {
-            state.swipedIds.add(target.id);
-            saveStateToStorage();
-            renderDiscoveryCard();
-            renderWorldMap();
-            if (type === "like" || type === "super") {
-                if (target.likesBack || type === "super") createGlobalMatch(target, type === "super");
-                else showToast(`Connection signal sent to ${target.name}.`, "emerald");
+    async function handleDecision(type) {
+            const deck = getFilteredProfiles();
+            if (deck.length === 0) return;
+            const target = deck[0];
+            const card = document.getElementById("active-profile-card");
+            if (card) {
+                card.style.transition = "transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease";
+                card.style.transform = type === "pass" ? "translateX(-130%) rotate(-18deg)" : type === "super" ? "translateY(-120%) scale(1.04)" : "translateX(130%) rotate(18deg)";
+                card.style.opacity = "0";
             }
-        }, 240);
-    }
 
-    function createGlobalMatch(profile, isSuper) {
-        if (state.matches.some(m => m.profile.id === profile.id)) return;
-        state.matches.unshift({
-            profile,
-            compatibility: profile.compatibility,
-            isSuper,
-            matchedAt: "Just now",
-            replyIndex: 0,
-            unread: 1,
-            gamePlayed: false,
-            messages: [{ id: "m-" + Date.now(), sender: "them", type: "text", text: profile.nativeGreeting.original, translation: profile.nativeGreeting.translation, translatedVisible: false, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]
-        });
-        saveStateToStorage();
-        updateMatchBadge();
-        renderMatchesList();
-        openMatchModal(profile, isSuper);
-    }
+            // Map UI action to your backend SwipeAction enum (PASS / LIKE / SUPER_LIKE)
+            const actionMap = { pass: "PASS", like: "LIKE", super: "SUPER_LIKE" };
+
+            setTimeout(async () => {
+                state.swipedIds.add(target.id);
+                saveStateToStorage();
+                renderDiscoveryCard();
+                renderWorldMap();
+
+                if (target.backendId && currentBackendUserId) {
+                    try {
+                        const res = await fetch(`${API_BASE}/swipes`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                swiperId: currentBackendUserId,
+                                targetId: target.backendId,
+                                action: actionMap[type] || "LIKE"
+                            })
+                        });
+
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.matched && data.matchId) {
+                                createGlobalMatch(
+                                    { ...target, compatibility: data.compatibilityScore || target.compatibility },
+                                    type === "super",
+                                    data.matchId
+                                );
+                            } else if (type === "like" || type === "super") {
+                                showToast(`Connection signal sent to ${target.name}.`, "emerald");
+                            }
+                            return;
+                        }
+                    } catch (err) {
+                        console.error("Swipe API error:", err);
+                    }
+                }
+
+                // Fallback only if backend is unreachable
+                if (type === "like" || type === "super") {
+                    showToast(`Connection signal sent to ${target.name}.`, "emerald");
+                }
+            }, 240);
+        }
+
+        function createGlobalMatch(profile, isSuper, backendMatchId = null) {
+            if (state.matches.some(m => m.profile.id === profile.id)) return;
+            state.matches.unshift({
+                backendMatchId,
+                profile,
+                compatibility: profile.compatibility,
+                isSuper,
+                matchedAt: "Just now",
+                replyIndex: 0,
+                unread: 1,
+                gamePlayed: false,
+                messages: [{
+                    id: "m-" + Date.now(),
+                    sender: "them",
+                    type: "text",
+                    text: profile.nativeGreeting.original,
+                    translation: profile.nativeGreeting.translation,
+                    translatedVisible: false,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                }]
+            });
+            saveStateToStorage();
+            updateMatchBadge();
+            renderMatchesList();
+            connectLiveWebSocket();
+            openMatchModal(profile, isSuper);
+        }
 
     function openMatchModal(profile, isSuper) {
         state.latestMatchModalProfile = profile;
