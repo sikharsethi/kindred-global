@@ -3,8 +3,8 @@
 A full-stack global social matching and real-time messaging web application built with **Java 21**, **Spring Boot**, **STOMP WebSockets**, and **PostgreSQL**. Every user profile, match, and chat message is backed live by PostgreSQL—no mock cards, fake counters, or simulated replies.
 
 ## Live Links
-- **Frontend (Render Static Site):** https://kindred-global-1.onrender.com
-- **Backend API (Render Docker Web Service):** https://kindred-global.onrender.com/api/users
+- **Frontend (Render Static Site):** [https://kindred-global-1.onrender.com](https://kindred-global-1.onrender.com)
+- **Backend API (Render Docker Web Service):** [https://kindred-global.onrender.com/api/users](https://kindred-global.onrender.com/api/users)
 
 > **Note:** On Render's free tier, the backend service may take ~30–60 seconds to wake up on the first request after being idle.
 
@@ -52,7 +52,31 @@ kindred-global/
 └── frontend/
     └── index.html              # Single-file Tailwind + JS client
 
-Running Locally1. Start PostgreSQL via DockerBashcd backend
+## Running Locally
+
+### 1. Start PostgreSQL via Docker
+```bash
+cd backend
 docker compose up -d
-2. Run the Spring Boot Backendapplication.yml defaults to the local Docker PostgreSQL database when no environment variables are set:Bash./mvnw spring-boot:run
-The API will be available at http://localhost:8080/api.3. Open the FrontendUpdate API_BASE and WS_URL in frontend/index.html to point to http://localhost:8080 / ws://localhost:8080/ws, then open frontend/index.html in your browser (or via IntelliJ / Live Server).Production Environment Variables (Render)VariableDescriptionSPRING_DATASOURCE_URLJDBC URL (jdbc:postgresql://<host>/neondb?sslmode=require)SPRING_DATASOURCE_USERNAMENeon PostgreSQL role/usernameSPRING_DATASOURCE_PASSWORDNeon PostgreSQL passwordPORTInjected automatically by Render (defaults to 8080)AuthorSikhar Sethi — GitHub
+```
+
+### 2. Run the Spring Boot Backend
+`application.yml` defaults to the local Docker PostgreSQL database when no environment variables are set:
+```bash
+./mvnw spring-boot:run
+```
+The API will be available at `http://localhost:8080/api`.
+
+### 3. Open the Frontend
+Update `API_BASE` and `WS_URL` in `frontend/index.html` to point to `http://localhost:8080` / `ws://localhost:8080/ws`, then open `frontend/index.html` in your browser (or via IntelliJ / Live Server).
+
+## Production Environment Variables (Render)
+| Variable | Description |
+|----------|-------------|
+| `SPRING_DATASOURCE_URL` | JDBC URL (`jdbc:postgresql://<host>/neondb?sslmode=require`) |
+| `SPRING_DATASOURCE_USERNAME` | Neon PostgreSQL role/username |
+| `SPRING_DATASOURCE_PASSWORD` | Neon PostgreSQL password |
+| `PORT` | Injected automatically by Render (defaults to `8080`) |
+
+## Author
+**Sikhar Sethi** — [GitHub](https://github.com/sikharsethi)
