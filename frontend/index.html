@@ -1377,6 +1377,7 @@ setInterval(() => {
 
                         if (res.ok) {
                             const data = await res.json();
+                             await syncFromSpringBoot();
                             if (data.matched && data.matchId) {
                                 createGlobalMatch(
                                     { ...target, compatibility: data.compatibilityScore || target.compatibility },
