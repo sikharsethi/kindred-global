@@ -850,6 +850,12 @@
         }
         syncFromSpringBoot();
         lucide.createIcons();
+        // Auto-sync new matches every 4 seconds so newly matched users subscribe immediately
+setInterval(() => {
+    if (currentBackendUserId && stompClient && stompClient.connected) {
+        syncFromSpringBoot();
+    }
+}, 4000);
     });
 
     function hydrateOnboardingInputs() {
